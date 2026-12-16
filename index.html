@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>纸飞机隔空干杯 · 金山办公 2026 跨会场年会互动</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app-root" data-mode="split">
+    <!-- 顶部模式切换与工具栏 -->
+    <header id="mode-bar" class="mode-bar">
+      <div class="mode-bar-brand">
+        <span class="brand-logo" aria-hidden="true">✈️</span>
+        <div class="brand-titles">
+          <span class="brand-main">纸飞机隔空干杯</span>
+          <span class="brand-sub">金山办公 2026 跨会场互动原型</span>
+        </div>
+      </div>
+
+      <nav class="mode-switcher" aria-label="视图模式切换">
+        <button id="mode-btn-split" class="mode-pill active" type="button" data-mode="split">双屏演示</button>
+        <button id="mode-btn-screen" class="mode-pill" type="button" data-mode="screen">大屏投屏</button>
+        <button id="mode-btn-mobile" class="mode-pill" type="button" data-mode="mobile">手机互动</button>
+      </nav>
+
+      <div class="mode-bar-actions">
+        <button id="top-sound-btn" class="icon-chip" type="button" title="音效开关">🔊 音效开</button>
+        <button id="top-highlights-btn" class="icon-chip accent" type="button" title="查看玩法亮点">💡 创意说明</button>
+      </div>
+    </header>
+
+    <!-- 主舞台：双屏 / 大屏 / 手机端 -->
+    <main class="stage-layout">
+      <!-- 左侧/全屏：年会大屏 -->
+      <section id="screen-panel" class="screen-panel" aria-label="年会大屏舞台">
+        <canvas id="sky-canvas"></canvas>
+
+        <!-- 实时弹幕层 -->
+        <div id="barrage-layer" class="barrage-layer" aria-live="polite"></div>
+
+        <!-- 顶部大屏 HUD -->
+        <div class="screen-hud-top">
+          <div class="hud-title-card glass-panel">
+            <div class="hud-eyebrow">
+              <span class="live-dot"></span>
+              <span>KINGSOFT OFFICE · 2026 跨会场云端接力</span>
+            </div>
+            <h1 class="hud-title">纸飞机隔空干杯</h1>
+            <div class="hud-kpis">
+              <div class="kpi-item">
+                <span class="kpi-label">已起飞纸飞机</span>
+                <strong id="kpi-planes" class="kpi-value">0</strong>
+              </div>
+              <div class="kpi-divider"></div>
+              <div class="kpi-item">
+                <span class="kpi-label">隔空干杯次数</span>
+                <strong id="kpi-cheers" class="kpi-value gold">0</strong>
+              </div>
+              <div class="kpi-divider"></div>
+              <div class="kpi-item">
+                <span class="kpi-label">联动会场</span>
+                <strong id="kpi-venues" class="kpi-value">6 场</strong>
+              </div>
+            </div>
+          </div>
+
+          <div id="mini-qr-card" class="mini-qr-card glass-panel" role="button" tabindex="0" title="点击放大扫码二维码">
+            <div class="mini-qr-canvas-wrap">
+              <canvas id="mini-qr-canvas" width="92" height="92"></canvas>
+            </div>
+            <div class="mini-qr-meta">
+              <div class="mini-qr-title">扫码放飞纸飞机</div>
+              <div class="mini-qr-desc">同机多窗口实时联动 · 点击放大</div>
+              <button id="copy-mobile-link-btn" class="mini-copy-btn" type="button">复制手机端链接</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 底部：跨时间/跨事业部接力航线带 + 主持人控制台 -->
+        <div class="screen-hud-bottom">
+          <div id="venue-strip" class="venue-strip glass-panel" aria-label="事业部会场接力时间轴"></div>
+
+          <div id="host-dock" class="host-dock glass-panel">
+            <button id="host-dock-toggle" class="dock-toggle" type="button" title="收起/展开控制台">⚙️</button>
+            <div class="dock-buttons">
+              <button id="btn-open-lottery" class="dock-btn primary" type="button">🎁 天降神签抽奖</button>
+              <button id="btn-global-cheers" class="dock-btn gold" type="button">🥂 全员隔空干杯</button>
+              <button id="btn-toggle-sim" class="dock-btn active" type="button">✨ 仿真热场: 开</button>
+              <button id="btn-open-qr" class="dock-btn" type="button">📱 扫码大窗</button>
+              <button id="btn-fullscreen" class="dock-btn" type="button">🖥️ 全屏</button>
+              <button id="btn-dock-sound" class="dock-btn" type="button">🔊 音效</button>
+              <button id="btn-reset-demo" class="dock-btn danger" type="button">🔄 重置数据</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧/全屏：手机互动端 H5 -->
+      <section id="mobile-panel" class="mobile-panel" aria-label="员工手机互动 H5">
+        <div class="phone-bezel">
+          <div class="phone-notch" aria-hidden="true"><span></span></div>
+
+          <div class="mobile-shell">
+            <!-- 手机端顶部身份栏 -->
+            <header class="mobile-header">
+              <div class="mobile-identity-row">
+                <label class="venue-picker-wrap">
+                  <span class="field-tag">所在会场</span>
+                  <select id="mobile-venue-select" class="mobile-select" aria-label="切换所在事业部会场"></select>
+                </label>
+                <div class="nickname-wrap">
+                  <span class="field-tag">花名</span>
+                  <div class="nickname-input-group">
+                    <input id="mobile-nickname-input" class="nickname-input" type="text" maxlength="12" placeholder="输入花名" aria-label="我的花名" />
+                    <button id="mobile-random-name-btn" class="dice-btn" type="button" title="随机换一个花名">🎲</button>
+                  </div>
+                </div>
+              </div>
+            </header>
+
+            <!-- 手机端滚动内容区 -->
+            <div class="mobile-content">
+              <!-- Tab 1: 折纸起飞 -->
+              <section id="tab-launch" class="mobile-tab active" aria-label="折纸起飞">
+                <div class="section-label">1. 选一张 WPS 主题彩纸</div>
+                <div id="paper-category-grid" class="category-grid"></div>
+
+                <div class="section-label-row">
+                  <span class="section-label">2. 写一句跨会场祝福或办公人神梗</span>
+                  <button id="btn-inspiration" class="chip-action-btn" type="button">💡 灵感盲盒</button>
+                </div>
+                <div class="textarea-wrap">
+                  <textarea id="launch-message-input" class="launch-textarea" maxlength="80" rows="3" placeholder="写下你想对其他事业部小伙伴说的话、2026Flag，或一个年会梗..."></textarea>
+                  <span id="launch-char-count" class="char-count">0/80</span>
+                </div>
+
+                <div class="target-row">
+                  <label class="target-label" for="launch-target-select">3. 漂流目的地</label>
+                  <select id="launch-target-select" class="mobile-select compact"></select>
+                </div>
+
+                <!-- 折纸滑动发射台 -->
+                <div id="launch-pad" class="launch-pad">
+                  <div id="origami-preview" class="origami-preview" data-cat="wish">
+                    <svg class="origami-svg" viewBox="0 0 120 84" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <path class="wing-left" d="M10 42L112 10L56 49L10 42Z" fill="currentColor" fill-opacity="0.95" />
+                      <path class="wing-right" d="M112 10L74 74L56 49L112 10Z" fill="currentColor" fill-opacity="0.72" />
+                      <path class="crease-fold" d="M112 10L56 49L49 71L66 56" fill="#091024" fill-opacity="0.35" />
+                    </svg>
+                    <div id="launch-swipe-hint" class="swipe-hint">⬆️ 向上滑动纸飞机，或点击下方按钮放飞</div>
+                  </div>
+                  <button id="launch-btn" class="primary-launch-btn" type="button">折好纸飞机 · 立即放飞 ✈️</button>
+                </div>
+
+                <!-- 放飞成功反馈条 -->
+                <div id="launch-success-banner" class="launch-success-banner hidden">
+                  <div class="success-title">✈️ 纸飞机已飞入年会云端大屏！</div>
+                  <div class="success-actions">
+                    <button id="btn-launch-poster" class="mini-pill-btn" type="button">🖼️ 生成纪念海报</button>
+                    <button id="btn-launch-another" class="mini-pill-btn ghost" type="button">再折一只</button>
+                  </div>
+                </div>
+              </section>
+
+              <!-- Tab 2: 截获盲盒 -->
+              <section id="tab-catch" class="mobile-tab" aria-label="截获盲盒">
+                <div id="catch-radar-box" class="catch-radar-box">
+                  <div class="radar-rings" aria-hidden="true">
+                    <span class="ring r1"></span>
+                    <span class="ring r2"></span>
+                    <span class="ring r3"></span>
+                    <span class="radar-plane">✈️</span>
+                  </div>
+                  <h2 class="radar-title">接收来自其他会场的信号</h2>
+                  <p class="radar-desc">就算小年会时间地点不同，也能拆开另一场伙伴折的纸飞机，隔空回敬一杯！</p>
+                  <button id="btn-catch-plane" class="primary-catch-btn" type="button">✈️ 伸手截获一只跨会场纸飞机</button>
+                </div>
+
+                <div id="caught-card" class="caught-card hidden">
+                  <div class="caught-header">
+                    <span id="caught-stamp" class="caught-stamp">跨越时空 · 来自珠海</span>
+                    <span id="caught-cat-badge" class="cat-badge">祝福签</span>
+                  </div>
+                  <p id="caught-message" class="caught-message"></p>
+                  <div class="caught-footer">
+                    <span id="caught-author" class="caught-author"></span>
+                    <span id="caught-cheers-count" class="caught-cheers">🥂 0 次干杯</span>
+                  </div>
+
+                  <div class="caught-actions">
+                    <button id="btn-caught-cheers" class="action-btn cheers" type="button">🥂 隔空干杯</button>
+                    <button id="btn-caught-reply-toggle" class="action-btn reply" type="button">💬 回一句弹幕</button>
+                    <button id="btn-caught-poster" class="action-btn poster" type="button">🖼️ 纪念海报</button>
+                  </div>
+
+                  <div id="caught-reply-box" class="caught-reply-box hidden">
+                    <input id="caught-reply-input" class="reply-input" type="text" maxlength="40" placeholder="回一句话直达大屏弹幕..." />
+                    <button id="btn-send-reply" class="send-reply-btn" type="button">发射</button>
+                  </div>
+
+                  <button id="btn-catch-again" class="catch-again-btn" type="button">🔄 再截获一只别的会场纸飞机</button>
+                </div>
+              </section>
+
+              <!-- Tab 3: 航线图鉴 -->
+              <section id="tab-routes" class="mobile-tab" aria-label="航线图鉴">
+                <div class="section-label">金山办公 2026 分会场接力时间轴</div>
+                <div id="routes-timeline" class="routes-timeline"></div>
+
+                <div class="my-log-header">
+                  <div class="log-tabs">
+                    <button id="my-log-launched-btn" class="log-tab active" type="button">我放飞的</button>
+                    <button id="my-log-caught-btn" class="log-tab" type="button">我截获的</button>
+                  </div>
+                  <div class="log-io-actions">
+                    <button id="btn-export-json" class="mini-pill-btn ghost" type="button" title="导出记录 JSON">导出</button>
+                    <button id="btn-import-json" class="mini-pill-btn ghost" type="button" title="导入记录 JSON">导入</button>
+                    <input id="import-json-input" type="file" accept="application/json" hidden />
+                  </div>
+                </div>
+                <div id="my-log-list" class="my-log-list"></div>
+              </section>
+            </div>
+
+            <!-- 手机端底部 Tab 导航 -->
+            <nav class="mobile-bottom-nav" aria-label="手机端导航">
+              <button id="nav-tab-launch" class="nav-item active" type="button" data-tab="launch">
+                <span class="nav-icon">✈️</span>
+                <span class="nav-text">折纸起飞</span>
+              </button>
+              <button id="nav-tab-catch" class="nav-item" type="button" data-tab="catch">
+                <span class="nav-icon">📡</span>
+                <span class="nav-text">截获盲盒</span>
+              </button>
+              <button id="nav-tab-routes" class="nav-item" type="button" data-tab="routes">
+                <span class="nav-icon">🗺️</span>
+                <span class="nav-text">航线图鉴</span>
+              </button>
+            </nav>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 弹窗 1：天降神签大屏抽奖 -->
+  <div id="lottery-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="lottery-modal-title">
+    <div class="modal-card lottery-card glass-panel">
+      <div class="modal-header">
+        <div>
+          <h2 id="lottery-modal-title" class="modal-title">🎁 天降神签 · 纸飞机大屏抽奖</h2>
+          <p class="modal-subtitle">每一架跨会场起飞的纸飞机都是一张奖券，支持按全部或单会场开奖</p>
+        </div>
+        <button id="close-lottery-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+
+      <div class="lottery-controls">
+        <label class="lottery-field">
+          <span>抽奖范围</span>
+          <select id="lottery-scope-select" class="mobile-select"></select>
+        </label>
+        <div class="lottery-count-group">
+          <button id="lottery-count-1" class="count-pill active" type="button" data-count="1">单抽 1 位</button>
+          <button id="lottery-count-3" class="count-pill" type="button" data-count="3">三连抽 3 位</button>
+        </div>
+        <button id="lottery-start-btn" class="lottery-start-btn" type="button">✨ 启动云端漩涡开奖</button>
+      </div>
+
+      <div class="lottery-stage">
+        <div id="lottery-stage-rolling" class="lottery-rolling hidden">
+          <div class="rolling-badge">云端信号高速汇集中...</div>
+          <div id="lottery-rolling-text" class="rolling-text">准备就绪</div>
+        </div>
+        <div id="lottery-winners-grid" class="lottery-winners-grid">
+          <div class="lottery-empty-tip">点击「启动云端漩涡开奖」，大屏纸飞机将汇聚成星河漩涡并抽出幸运儿</div>
+        </div>
+      </div>
+
+      <div class="lottery-history-section">
+        <div class="history-header">
+          <span>已中奖名单（自动去重，不重复中奖）</span>
+          <button id="lottery-clear-btn" class="mini-pill-btn ghost" type="button">清空中奖记录</button>
+        </div>
+        <div id="lottery-history-list" class="lottery-history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 2：大屏单架纸飞机详情 -->
+  <div id="plane-detail-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="plane-detail-title">
+    <div class="modal-card detail-card glass-panel">
+      <div class="modal-header">
+        <div class="detail-badges">
+          <span id="detail-cat-badge" class="cat-badge">祝福签</span>
+          <span id="detail-venue-stamp" class="caught-stamp">珠海 → 全部会场</span>
+        </div>
+        <button id="close-plane-detail-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+      <h2 id="plane-detail-title" class="sr-only">纸飞机详情</h2>
+      <p id="detail-message" class="detail-message"></p>
+      <div class="detail-meta">
+        <span id="detail-author"></span>
+        <span id="detail-time"></span>
+        <span id="detail-cheers-count" class="gold">🥂 0</span>
+      </div>
+      <div class="detail-actions">
+        <button id="detail-cheers-btn" class="action-btn cheers" type="button">🥂 为这架纸飞机干杯</button>
+        <button id="detail-poster-btn" class="action-btn poster" type="button">🖼️ 生成纪念海报</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 3：大屏扫码大窗 -->
+  <div id="qr-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-card qr-card glass-panel">
+      <div class="modal-header">
+        <h2 id="qr-modal-title" class="modal-title">📱 手机扫码加入「纸飞机隔空干杯」</h2>
+        <button id="close-qr-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="qr-modal-body">
+        <div class="qr-canvas-frame">
+          <canvas id="large-qr-canvas" width="240" height="240"></canvas>
+        </div>
+        <p id="qr-url-text" class="qr-url-text"></p>
+        <div class="qr-modal-actions">
+          <button id="qr-copy-btn" class="primary-launch-btn" type="button">📋 复制手机端体验链接</button>
+          <button id="qr-open-tab-btn" class="dock-btn" type="button">↗️ 新标签页打开验证双端同步</button>
+        </div>
+        <p class="qr-note">💡 提示：当前为纯前端静态原型，同浏览器多标签页通过 BroadcastChannel 毫秒级同步；公网多手机同屏只需接入轻维表 API 或轻量 WebSocket 即可上线。</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 4：生成高清纪念海报 -->
+  <div id="poster-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="poster-modal-title">
+    <div class="modal-card poster-card glass-panel">
+      <div class="modal-header">
+        <h2 id="poster-modal-title" class="modal-title">🖼️ 年会纸飞机纪念海报</h2>
+        <button id="close-poster-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="poster-preview-wrap">
+        <img id="poster-preview-img" class="poster-preview-img" alt="纸飞机纪念海报预览" />
+      </div>
+      <div class="poster-actions">
+        <button id="btn-download-poster" class="primary-launch-btn" type="button">⬇️ 保存高清 PNG 海报</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 5：创意说明与亮点 -->
+  <div id="highlights-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="highlights-modal-title">
+    <div class="modal-card highlights-card glass-panel">
+      <div class="modal-header">
+        <h2 id="highlights-modal-title" class="modal-title">💡 为什么做「纸飞机隔空干杯」？</h2>
+        <button id="close-highlights-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="highlights-body">
+        <div class="highlight-item">
+          <strong>1. 真正解决「分头办、时间不同、场地不同」的痛点</strong>
+          <p>各事业部小年会跨越 12 月至 1 月不同日期，纸飞机采用「云端异步漂流 + 实时大屏齐飞」机制：前一场放飞的纸飞机保留在航线中，后一场的同学依然能截获并隔空干杯。</p>
+        </div>
+        <div class="highlight-item">
+          <strong>2. 一套零依赖静态 H5，双屏同步即开即演</strong>
+          <p>无需后台服务器即可在评审电脑上直观演示「右手机折纸起飞 → 左大屏即时升空、弹幕飞过、干杯礼花、漩涡抽奖」全流程，也支持打开多个浏览器标签页实测跨窗口同步。</p>
+        </div>
+        <div class="highlight-item">
+          <strong>3. 浓郁 WPS 办公人基因</strong>
+          <p>四色主题彩纸对应 WPS 文字/表格/演示/灵犀 AI，内置办公人热梗灵感盲盒与个人纪念海报生成，可作为大屏主视觉、暖场互动与抽奖环节使用。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全局轻提示 -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="./js/data.js"></script>
+  <script defer src="./js/sound.js"></script>
+  <script defer src="./js/qrcode.js"></script>
+  <script defer src="./js/store.js"></script>
+  <script defer src="./js/canvasPlanes.js"></script>
+  <script defer src="./js/poster.js"></script>
+  <script defer src="./js/screenView.js"></script>
+  <script defer src="./js/mobileView.js"></script>
+  <script defer src="./js/app.js"></script>
+</body>
+</html>
