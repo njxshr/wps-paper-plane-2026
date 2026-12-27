@@ -66,83 +66,18 @@
     }
   ];
 
-  // 5 种不同折法与配色的立体纸飞机设计图，每种配备 5 个 3D 飞行视角帧（飞行中按曲线俯仰/压坡自动平滑切换）
+  // 10 款圆润圆角极简几何纸飞机（经典样式 C 单视角，无多角度切换）
   var AIRCRAFT_TYPES = [
-    {
-      id: 'blue',
-      name: '蓝翼星光纸飞机',
-      src: './assets/paper-planes/pp-blue-level.png',
-      category: 'wish',
-      color: '#2D7FF9',
-      baseWidth: 74,
-      frames: {
-        level: './assets/paper-planes/pp-blue-level.png',
-        climb: './assets/paper-planes/pp-blue-climb.png',
-        dive: './assets/paper-planes/pp-blue-dive.png',
-        bankTop: './assets/paper-planes/pp-blue-bank-top.png',
-        bankBottom: './assets/paper-planes/pp-blue-bank-bottom.png'
-      }
-    },
-    {
-      id: 'green',
-      name: '翠绿清风纸飞机',
-      src: './assets/paper-planes/pp-green-level.png',
-      category: 'meme',
-      color: '#10B981',
-      baseWidth: 76,
-      frames: {
-        level: './assets/paper-planes/pp-green-level.png',
-        climb: './assets/paper-planes/pp-green-climb.png',
-        dive: './assets/paper-planes/pp-green-dive.png',
-        bankTop: './assets/paper-planes/pp-green-bank-top.png',
-        bankBottom: './assets/paper-planes/pp-green-bank-bottom.png'
-      }
-    },
-    {
-      id: 'orange',
-      name: '暖橙冲浪纸飞机',
-      src: './assets/paper-planes/pp-orange-level.png',
-      category: 'buddy',
-      color: '#FF5A36',
-      baseWidth: 74,
-      frames: {
-        level: './assets/paper-planes/pp-orange-level.png',
-        climb: './assets/paper-planes/pp-orange-climb.png',
-        dive: './assets/paper-planes/pp-orange-dive.png',
-        bankTop: './assets/paper-planes/pp-orange-bank-top.png',
-        bankBottom: './assets/paper-planes/pp-orange-bank-bottom.png'
-      }
-    },
-    {
-      id: 'purple',
-      name: '灵犀星际纸飞机',
-      src: './assets/paper-planes/pp-purple-level.png',
-      category: 'lucky',
-      color: '#8B5CF6',
-      baseWidth: 76,
-      frames: {
-        level: './assets/paper-planes/pp-purple-level.png',
-        climb: './assets/paper-planes/pp-purple-climb.png',
-        dive: './assets/paper-planes/pp-purple-dive.png',
-        bankTop: './assets/paper-planes/pp-purple-bank-top.png',
-        bankBottom: './assets/paper-planes/pp-purple-bank-bottom.png'
-      }
-    },
-    {
-      id: 'gold',
-      name: '香槟庆典纸飞机',
-      src: './assets/paper-planes/pp-gold-level.png',
-      category: 'wish',
-      color: '#F59E0B',
-      baseWidth: 76,
-      frames: {
-        level: './assets/paper-planes/pp-gold-level.png',
-        climb: './assets/paper-planes/pp-gold-climb.png',
-        dive: './assets/paper-planes/pp-gold-dive.png',
-        bankTop: './assets/paper-planes/pp-gold-bank-top.png',
-        bankBottom: './assets/paper-planes/pp-gold-bank-bottom.png'
-      }
-    }
+    { id: 'blue',   name: '极光蓝纸飞机',   src: './assets/paper-planes/rc-01-blue.png',   category: 'wish',  color: '#388AFF', baseWidth: 64 },
+    { id: 'green',  name: '翠绿清风纸飞机', src: './assets/paper-planes/rc-02-green.png',  category: 'meme',  color: '#14C288', baseWidth: 64 },
+    { id: 'orange', name: '暖橙冲浪纸飞机', src: './assets/paper-planes/rc-03-orange.png', category: 'buddy', color: '#FF6642', baseWidth: 64 },
+    { id: 'purple', name: '灵犀星云纸飞机', src: './assets/paper-planes/rc-04-purple.png', category: 'lucky', color: '#9266FA', baseWidth: 64 },
+    { id: 'gold',   name: '香槟鎏金纸飞机', src: './assets/paper-planes/rc-05-gold.png',   category: 'wish',  color: '#FABA24', baseWidth: 64 },
+    { id: 'pink',   name: '樱花粉雾纸飞机', src: './assets/paper-planes/rc-06-pink.png',   category: 'lucky', color: '#F466A8', baseWidth: 64 },
+    { id: 'cyan',   name: '晴空冰蓝纸飞机', src: './assets/paper-planes/rc-07-cyan.png',   category: 'wish',  color: '#20BAF2', baseWidth: 64 },
+    { id: 'teal',   name: '薄荷青柠纸飞机', src: './assets/paper-planes/rc-08-teal.png',   category: 'meme',  color: '#2DD4BF', baseWidth: 64 },
+    { id: 'red',    name: '朱砂新年纸飞机', src: './assets/paper-planes/rc-09-red.png',    category: 'buddy', color: '#F44E4E', baseWidth: 64 },
+    { id: 'pearl',  name: '奶雾珍珠纸飞机', src: './assets/paper-planes/rc-10-pearl.png',  category: 'wish',  color: '#CBD5E1', baseWidth: 64 }
   ];
 
   // 全部定制卡通插画配图（替代系统 emoji / icon）
@@ -170,8 +105,8 @@
       label: '祝福签',
       subLabel: 'WPS 文字 · 跨会场祝愿',
       aircraftId: 'blue',
-      aircraftVariants: ['blue', 'gold'],
-      img: './assets/paper-planes/pp-blue-level.png',
+      aircraftVariants: ['blue', 'gold', 'cyan', 'pearl'],
+      img: './assets/paper-planes/rc-01-blue.png',
       color: '#2D7FF9',
       glow: 'rgba(45, 127, 249, 0.55)'
     },
@@ -180,8 +115,8 @@
       label: '职场梗',
       subLabel: 'WPS 表格 · 办公人懂的',
       aircraftId: 'green',
-      aircraftVariants: ['green'],
-      img: './assets/paper-planes/pp-green-level.png',
+      aircraftVariants: ['green', 'teal'],
+      img: './assets/paper-planes/rc-02-green.png',
       color: '#10B981',
       glow: 'rgba(16, 185, 129, 0.55)'
     },
@@ -190,8 +125,8 @@
       label: '寻搭子',
       subLabel: 'WPS 演示 · 跨部门扩列',
       aircraftId: 'orange',
-      aircraftVariants: ['orange'],
-      img: './assets/paper-planes/pp-orange-level.png',
+      aircraftVariants: ['orange', 'red', 'pink'],
+      img: './assets/paper-planes/rc-03-orange.png',
       color: '#FF5A36',
       glow: 'rgba(255, 90, 54, 0.55)'
     },
@@ -200,8 +135,8 @@
       label: '锦鲤签',
       subLabel: '灵犀 AI · 2026 许愿',
       aircraftId: 'purple',
-      aircraftVariants: ['purple', 'gold'],
-      img: './assets/paper-planes/pp-purple-level.png',
+      aircraftVariants: ['purple', 'gold', 'pink'],
+      img: './assets/paper-planes/rc-04-purple.png',
       color: '#8B5CF6',
       glow: 'rgba(139, 92, 246, 0.55)'
     }
@@ -293,7 +228,7 @@
       venueId: 'beijing',
       targetVenueId: 'all',
       category: 'meme',
-      aircraftId: 'green',
+      aircraftId: 'teal',
       message: '以前改十遍目录要掉半把头发，现在交给 WPS AI 一键生成大纲，发际线终于守住了！',
       cheers: 27,
       createdAt: Date.now() - 1000 * 60 * 125
@@ -337,7 +272,7 @@
       venueId: 'overseas',
       targetVenueId: 'all',
       category: 'wish',
-      aircraftId: 'blue',
+      aircraftId: 'cyan',
       message: '虽然存在时差，但纸飞机的航线没有边界！海外业务的小伙伴提前祝大家 2026 大展宏图！',
       cheers: 29,
       createdAt: Date.now() - 1000 * 60 * 68
@@ -348,7 +283,7 @@
       venueId: 'platform',
       targetVenueId: 'wuhan',
       category: 'wish',
-      aircraftId: 'gold',
+      aircraftId: 'pearl',
       message: '大中台发来跨时空贺电：不管哪个事业部先吃席，记得拍美食馋馋还没开年会的我们！',
       cheers: 21,
       createdAt: Date.now() - 1000 * 60 * 54
@@ -359,7 +294,7 @@
       venueId: 'zhuhai',
       targetVenueId: 'platform',
       category: 'meme',
-      aircraftId: 'green',
+      aircraftId: 'pink',
       message: '如果有人问我年终总结写了啥，我会说：都在数据透视表里，请自行切片筛选！',
       cheers: 22,
       createdAt: Date.now() - 1000 * 60 * 44
@@ -370,7 +305,7 @@
       venueId: 'beijing',
       targetVenueId: 'overseas',
       category: 'buddy',
-      aircraftId: 'orange',
+      aircraftId: 'red',
       message: '想认识海外业务做设计的小伙伴！一起聊聊多语言排版和跨文化产品创意～',
       cheers: 13,
       createdAt: Date.now() - 1000 * 60 * 35

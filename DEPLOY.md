@@ -17,10 +17,10 @@ wps-paper-plane-2026/
 ├── README.md              # 项目概览与快速上手
 ├── SUBMISSION.md          # 金山办公「互动小工具征集表」投稿说明文案
 ├── DEPLOY.md              # 本文档：完整部署与现场使用指南
-├── assets/                # 定制配图与 3D 立体纸飞机资源（零系统 Emoji）
+├── assets/                # 定制配图与圆润极简纸飞机资源（零系统 Emoji）
 │   ├── bg-aurora-night.jpg        # 极光星河跨年夜空主背景图（大屏与纪念海报共用）
-│   ├── brand-logo.png             # 产品左上角定制 3D 纸飞机徽标与 Favicon
-│   ├── paper-planes/              # 5 种立体纸飞机 × 5 个 3D 飞行视角帧（共 25 张透明精灵图）
+│   ├── brand-logo.png             # 产品左上角定制圆润纸飞机徽标与 Favicon
+│   ├── paper-planes/              # 10 款圆角极简纸飞机配色（样式 C 单视角透明 PNG）
 │   └── ui-*.png                   # 12 张定制卡通功能插画（抽奖/干杯/雷达/航线/海报等）
 └── js/
     ├── data.js            # 6 个事业部会场、7 种卡通机型、UI 素材预加载与热梗模板

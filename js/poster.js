@@ -111,16 +111,14 @@
     ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
     ctx.fillText('纸飞机隔空干杯', brandImg ? 164 : 60, 142);
 
-    // 中央立体 3D 纸飞机插画（采用 bankTop 宽翼俯角帧呈现强烈立体感）
-    var heroSrc = (aircraft.frames && aircraft.frames.bankTop) ? aircraft.frames.bankTop : aircraft.src;
-    var planeImg = WPSPlane.Assets.getLoadedImage(heroSrc) || WPSPlane.Assets.getLoadedImage(aircraft.src);
+    // 中央圆润极简纸飞机插画（单视角经典样式 C）
+    var planeImg = WPSPlane.Assets.getLoadedImage(aircraft.src);
     ctx.save();
     ctx.translate(width / 2, 286);
-    ctx.rotate(-0.1);
     ctx.shadowColor = aircraft.color || cat.color;
     ctx.shadowBlur = 32;
     if (planeImg) {
-      var pw = 310;
+      var pw = 290;
       var ph = pw * (planeImg.naturalHeight / planeImg.naturalWidth);
       ctx.drawImage(planeImg, -pw / 2, -ph / 2, pw, ph);
     }

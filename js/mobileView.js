@@ -66,8 +66,6 @@
 
     var selectedCategory = 'wish';
     var selectedAircraftIndex = 0;
-    var previewAngleIdx = 0;
-    var previewAngleOrder = ['level', 'climb', 'bankTop', 'dive', 'bankBottom'];
     var lastLaunchedPlane = null;
     var activeCaughtPlane = null;
     var activeLogMode = 'launched';
@@ -76,19 +74,10 @@
     function updateAircraftPreview() {
       var list = WPSPlane.DATA.AIRCRAFT_TYPES;
       var ac = list[selectedAircraftIndex % list.length];
-      var frameKey = previewAngleOrder[previewAngleIdx % previewAngleOrder.length];
-      var frameSrc = (ac.frames && ac.frames[frameKey]) ? ac.frames[frameKey] : ac.src;
-      launchPlaneImg.src = frameSrc;
+      launchPlaneImg.src = ac.src;
       launchPlaneImg.alt = ac.name;
-      launchAircraftPill.textContent = ac.name + ' · 点击切换纸飞机';
+      launchAircraftPill.textContent = ac.name + ' (' + (selectedAircraftIndex % list.length + 1) + '/' + list.length + ') · 点击切换颜色';
     }
-
-    // 发射台纸飞机轻盈自动切换 3D 视角，直观展示立体多角度折法
-    global.setInterval(function () {
-      if (document.hidden || !tabLaunch.classList.contains('active')) return;
-      previewAngleIdx = (previewAngleIdx + 1) % previewAngleOrder.length;
-      updateAircraftPreview();
-    }, 1800);
 
     function selectAircraftById(acId) {
       var list = WPSPlane.DATA.AIRCRAFT_TYPES;
