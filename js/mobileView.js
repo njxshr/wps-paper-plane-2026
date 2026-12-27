@@ -8,6 +8,8 @@
     var onToast = opts.onToast || function () {};
     var onOpenPoster = opts.onOpenPoster || function () {};
 
+    var cheersTicker = document.getElementById('mobile-cheers-ticker');
+    var cheersTrack = document.getElementById('mobile-cheers-track');
     var venueSelect = document.getElementById('mobile-venue-select');
     var nicknameInput = document.getElementById('mobile-nickname-input');
     var randomNameBtn = document.getElementById('mobile-random-name-btn');
@@ -70,6 +72,61 @@
     var activeCaughtPlane = null;
     var activeLogMode = 'launched';
     var inspirationIdx = 0;
+    var cheersFeed = [
+      '珠海主会场 · 唐家湾追风少年 向 北京会场 隔空干杯！',
+      '北京会场 · VLOOKUP 狂魔 为 武汉会场 的纸飞机干杯！',
+      '武汉会场 · 灵犀小飞侠 向 广州会场 举杯共庆 2026！',
+      '海外会场 · 排版不对齐会死星人 向 全公司跨会场 隔空干杯！'
+    ];
+
+    function renderCheersTicker(flash) {
+      if (!cheersTrack) return;
+      var items = cheersFeed.slice(0, 10);
+      cheersTrack.innerHTML = '';
+      // 复制两份实现无缝循环滚动（使用 textContent 避免昵称特殊字符导致 HTML 注入）
+      for (var pass = 0; pass < 2; pass++) {
+        for (var i = 0; i < items.length; i++) {
+          var itemEl = document.createElement('span');
+          itemEl.className = 'ticker-item';
+          var dot = document.createElement('span');
+          dot.className = 'ticker-dot';
+          var txt = document.createElement('span');
+          txt.textContent = items[i];
+          itemEl.appendChild(dot);
+          itemEl.appendChild(txt);
+          cheersTrack.appendChild(itemEl);
+        }
+      }
+      var durationSec = Math.max(18, Math.min(48, items.length * 6.5));
+      cheersTrack.style.animationDuration = durationSec + 's';
+
+      if (flash && cheersTicker) {
+        cheersTicker.classList.remove('ticker-flash');
+        void cheersTicker.offsetWidth;
+        cheersTicker.classList.add('ticker-flash');
+        global.setTimeout(function () {
+          cheersTicker.classList.remove('ticker-flash');
+        }, 1200);
+      }
+    }
+
+    function pushCheersTickerItem(payload) {
+      if (!payload) return;
+      var fromV = WPSPlane.DATA.getVenueById(payload.fromVenueId);
+      var author = payload.fromAuthor || '伙伴';
+      var text = '';
+      if (payload.global) {
+        text = fromV.shortName + ' · ' + author + ' 发起全员隔空干杯！全场共庆 2026！';
+      } else if (payload.toVenueId && payload.toVenueId !== 'all') {
+        var toV = WPSPlane.DATA.getVenueById(payload.toVenueId);
+        text = fromV.shortName + ' · ' + author + ' 向 ' + toV.shortName + ' 隔空干杯！';
+      } else {
+        text = fromV.shortName + ' · ' + author + ' 发起了一次跨会场隔空干杯！';
+      }
+      cheersFeed.unshift(text);
+      if (cheersFeed.length > 12) cheersFeed.pop();
+      renderCheersTicker(true);
+    }
 
     function updateAircraftPreview() {
       var list = WPSPlane.DATA.AIRCRAFT_TYPES;
@@ -601,12 +658,16 @@
     populateSelectors();
     renderPlaneStyles();
     updateAircraftPreview();
+    renderCheersTicker(false);
     renderRoutesAndLogs();
     syncLaunchCooldown();
     syncCatchCooldown();
 
     return {
       handleStoreEvent: function (evt) {
+        if (evt.type === 'cheers:triggered' && evt.payload) {
+          pushCheersTickerItem(evt.payload);
+        }
         if (evt.type === 'state:reset' || evt.type === 'state:sync') {
           populateSelectors();
           syncLaunchCooldown();

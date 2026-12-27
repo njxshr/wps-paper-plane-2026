@@ -75,7 +75,7 @@
     { id: 'gold',   name: '香槟鎏金纸飞机', src: './assets/paper-planes/rc-05-gold.png',   category: 'wish',  color: '#FABA24', baseWidth: 64 },
     { id: 'pink',   name: '樱花粉雾纸飞机', src: './assets/paper-planes/rc-06-pink.png',   category: 'lucky', color: '#F466A8', baseWidth: 64 },
     { id: 'cyan',   name: '晴空冰蓝纸飞机', src: './assets/paper-planes/rc-07-cyan.png',   category: 'wish',  color: '#20BAF2', baseWidth: 64 },
-    { id: 'teal',   name: '薄荷青柠纸飞机', src: './assets/paper-planes/rc-08-teal.png',   category: 'meme',  color: '#2DD4BF', baseWidth: 64 },
+    { id: 'black',  name: '酷炫黑纸飞机',   src: './assets/paper-planes/rc-08-black.png',  category: 'meme',  color: '#94A3B8', baseWidth: 64 },
     { id: 'red',    name: '朱砂新年纸飞机', src: './assets/paper-planes/rc-09-red.png',    category: 'buddy', color: '#F44E4E', baseWidth: 64 },
     { id: 'pearl',  name: '奶雾珍珠纸飞机', src: './assets/paper-planes/rc-10-pearl.png',  category: 'wish',  color: '#CBD5E1', baseWidth: 64 }
   ];
@@ -115,7 +115,7 @@
       label: '职场梗',
       subLabel: 'WPS 表格 · 办公人懂的',
       aircraftId: 'green',
-      aircraftVariants: ['green', 'teal'],
+      aircraftVariants: ['green', 'black'],
       img: './assets/paper-planes/rc-02-green.png',
       color: '#10B981',
       glow: 'rgba(16, 185, 129, 0.55)'
@@ -144,16 +144,16 @@
 
   var INSPIRATIONS = {
     wish: [
-      '从珠海情侣路的海风里放飞一架蓝翼小客机，祝北京和武汉的小伙伴 2026 需求一次过！',
+      '从珠海情侣路的海风里放飞一架极光蓝纸飞机，祝北京和武汉的小伙伴 2026 需求一次过！',
       '虽然今年分头办年会，但按下 Ctrl+S 的默契永远在线，隔空跟大家碰个杯！',
       '愿 2026 的每一次发布都丝滑上线，服务器稳如泰山，头发越长越茂密！',
-      '把今年最暖的一句祝福装进机舱，飞去下一场开年会的小伙伴手里～'
+      '把今年最暖的一句祝福折进纸飞机，飞去下一场开年会的小伙伴手里～'
     ],
     meme: [
       '2026 最大愿望：再也不要收到《终版_v3_真的不改了_打死也不改.pptx》！',
       '感谢 WPS 自动保存救我狗命一百次，今天年会不写周报，只干杯！',
       '如果 2026 灵犀 AI 能帮我自动应付「这个表很简单我只要两分钟」，我就给它磕一个。',
-      '别人跨年放烟花，办公人跨年祈祷多人协同编辑永远不冲突！'
+      '别人跨年放烟花，金山人跨年祈祷多人协同编辑永远不冲突！'
     ],
     buddy: [
       '珠海园区寻找周末羽毛球搭子！北京/武汉来出差的同学随时欢迎约战～',
@@ -165,7 +165,7 @@
       '接 2026 超级锦鲤！愿灵犀一闪灵感不断，年终奖和快乐一起到账！',
       '许愿 2026 年会抽中特等奖，也祝屏幕前抢到这架飞机的你今天手气爆棚！',
       '今年写的每一行代码、画的每一张图，都会变成 2026 闪闪发光的底气！',
-      '向云端投喂一架星际许愿机：2026 身体健康、不加班、文档永不丢失！'
+      '向云端放飞一架灵犀星云纸飞机：2026 身体健康、不加班、文档永不丢失！'
     ]
   };
 
@@ -228,7 +228,7 @@
       venueId: 'beijing',
       targetVenueId: 'all',
       category: 'meme',
-      aircraftId: 'teal',
+      aircraftId: 'black',
       message: '以前改十遍目录要掉半把头发，现在交给 WPS AI 一键生成大纲，发际线终于守住了！',
       cheers: 27,
       createdAt: Date.now() - 1000 * 60 * 125
@@ -388,8 +388,9 @@
   }
 
   function getAircraftById(id) {
-    // 兼容旧版缓存的 cartoon aircraft id（如 blue-jet -> blue）
+    // 兼容旧版缓存 id（如 blue-jet -> blue, teal -> black）
     var mappedId = String(id || '').split('-')[0];
+    if (mappedId === 'teal') mappedId = 'black';
     for (var i = 0; i < AIRCRAFT_TYPES.length; i++) {
       if (AIRCRAFT_TYPES[i].id === id || AIRCRAFT_TYPES[i].id === mappedId) {
         return AIRCRAFT_TYPES[i];

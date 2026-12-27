@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>纸飞机隔空干杯 · 金山办公 2026 跨会场年会互动</title>
   <link rel="icon" type="image/png" href="./assets/brand-logo.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261227d" />
+  <link rel="stylesheet" href="./styles.css?v=20261228d" />
 </head>
 <body>
   <div id="app-root" data-mode="split">
@@ -138,6 +138,17 @@
           <div class="phone-notch" aria-hidden="true"><span></span></div>
 
           <div class="mobile-shell">
+            <!-- 手机端最上方：实时干杯滚动播报条 -->
+            <div id="mobile-cheers-ticker" class="mobile-cheers-ticker" aria-live="polite" title="实时跨会场干杯动态">
+              <span class="ticker-badge">
+                <img class="ui-icon xs" src="./assets/ui-cheers.png" alt="" />
+                <span>实时干杯</span>
+              </span>
+              <div class="ticker-viewport">
+                <div id="mobile-cheers-track" class="ticker-track"></div>
+              </div>
+            </div>
+
             <!-- 手机端顶部身份栏 -->
             <header class="mobile-header">
               <div class="mobile-identity-row">
@@ -161,11 +172,11 @@
             <div class="mobile-content">
               <!-- Tab 1: 折纸起飞 -->
               <section id="tab-launch" class="mobile-tab active" aria-label="折纸起飞">
-                <div class="section-label">1. 选一种 WPS 主题纸飞机</div>
+                <div class="section-label">1. 选一种纸飞机</div>
                 <div id="plane-style-grid" class="plane-style-grid" role="group" aria-label="选择 10 款圆角纸飞机样式"></div>
 
                 <div class="section-label-row">
-                  <span class="section-label">2. 写一句跨会场祝福或办公人神梗</span>
+                  <span class="section-label">2. 写一句跨会场祝福或金山人神梗</span>
                   <button id="btn-inspiration" class="chip-action-btn" type="button">
                     <img class="ui-icon xs" src="./assets/ui-idea.png" alt="" />
                     <span>灵感盲盒</span>
@@ -198,7 +209,7 @@
                 <div id="launch-success-banner" class="launch-success-banner hidden">
                   <div class="success-title">
                     <img class="ui-icon sm" src="./assets/ui-sparkle.png" alt="" />
-                    <span>卡通飞机已飞入年会云端大屏！</span>
+                    <span>纸飞机已飞入年会云端大屏！</span>
                   </div>
                   <div class="success-actions">
                     <button id="btn-launch-poster" class="mini-pill-btn" type="button">
@@ -220,7 +231,7 @@
                     <img class="radar-center-img" src="./assets/ui-radar.png" alt="" />
                   </div>
                   <h2 class="radar-title">接收来自其他会场的信号</h2>
-                  <p class="radar-desc">就算小年会时间地点不同，也能拆开另一场伙伴放飞的卡通飞机，隔空回敬一杯！</p>
+                  <p class="radar-desc">就算小年会时间地点不同，也能截取另一场伙伴放飞的纸飞机，隔空回敬一杯！</p>
                   <button id="btn-catch-plane" class="primary-catch-btn" type="button">
                     <img class="ui-icon sm" src="./assets/ui-radar.png" alt="" />
                     <span id="btn-catch-plane-label">伸手截取一架跨会场飞机</span>
@@ -321,7 +332,7 @@
             <img class="ui-icon md" src="./assets/ui-lottery.png" alt="" />
             <span>天降神签 · 纸飞机大屏抽奖</span>
           </h2>
-          <p class="modal-subtitle">每一架跨会场起飞的卡通飞机都是一张奖券，支持按全部或单会场开奖</p>
+          <p class="modal-subtitle">每一架跨会场起飞的纸飞机都是一张奖券，支持按全部或单会场开奖</p>
         </div>
         <button id="close-lottery-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
       </div>
@@ -460,8 +471,8 @@
           <p>前端为静态 H5 网页，数据存储到多维表格当中，支持 PC 和移动端同时使用，业务部署到 Comate 的轻应用当中。</p>
         </div>
         <div class="highlight-item">
-          <strong>3. 浓郁 WPS 办公人基因</strong>
-          <p>多款定制卡通机型对应 WPS 文字/表格/演示/灵犀 AI，内置办公人热梗灵感盲盒、5 秒防刷高可用限频保护与个人纪念海报生成，可作为大屏主视觉、暖场互动与抽奖环节使用。</p>
+          <strong>3. 浓郁 WPS 金山人基因</strong>
+          <p>10 款定制圆角纸飞机涵盖多元配色，内置金山人热梗灵感盲盒、5 秒防刷高可用限频保护与个人纪念海报生成，可作为大屏主视觉、暖场互动与抽奖环节使用。</p>
         </div>
       </div>
     </div>
@@ -484,7 +495,7 @@
         </div>
         <div class="highlight-item">
           <strong>第二步：手机端三大核心玩法</strong>
-          <p>① <b>折纸起飞</b>：选会场与花名，挑 WPS 主题与 10 款圆角纸飞机配色（点击发射台预览图可循环切换），写祝福或点「灵感盲盒」，上滑或点按钮放飞；<br />② <b>截取飞机</b>：随机截取其他会场的纸飞机，可隔空干杯、回句弹幕直达大屏、生成高清纪念海报；<br />③ <b>航线图鉴</b>：查看 6 大分会场接力时间轴及我放飞/截取的纸飞机记录，支持复制单架分享链接。</p>
+          <p>① <b>折纸起飞</b>：顶部实时滚动全会场干杯动态；选会场与花名，挑 10 款圆角纸飞机（含酷炫黑等配色），写祝福或点「灵感盲盒」，上滑或点按钮放飞；<br />② <b>截取飞机</b>：随机截取其他会场的纸飞机，可隔空干杯、回句弹幕直达大屏、生成高清纪念海报；<br />③ <b>航线图鉴</b>：查看 6 大分会场接力时间轴及我放飞/截取的纸飞机记录，支持复制单架分享链接。</p>
         </div>
         <div class="highlight-item">
           <strong>第三步：大屏主持人控台与快捷键</strong>
@@ -501,14 +512,14 @@
   <!-- 全局轻提示 -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <script defer src="./js/data.js?v=20261227d"></script>
-  <script defer src="./js/sound.js?v=20261227d"></script>
-  <script defer src="./js/qrcode.js?v=20261227d"></script>
-  <script defer src="./js/store.js?v=20261227d"></script>
-  <script defer src="./js/canvasPlanes.js?v=20261227d"></script>
-  <script defer src="./js/poster.js?v=20261227d"></script>
-  <script defer src="./js/screenView.js?v=20261227d"></script>
-  <script defer src="./js/mobileView.js?v=20261227d"></script>
-  <script defer src="./js/app.js?v=20261227d"></script>
+  <script defer src="./js/data.js?v=20261228d"></script>
+  <script defer src="./js/sound.js?v=20261228d"></script>
+  <script defer src="./js/qrcode.js?v=20261228d"></script>
+  <script defer src="./js/store.js?v=20261228d"></script>
+  <script defer src="./js/canvasPlanes.js?v=20261228d"></script>
+  <script defer src="./js/poster.js?v=20261228d"></script>
+  <script defer src="./js/screenView.js?v=20261228d"></script>
+  <script defer src="./js/mobileView.js?v=20261228d"></script>
+  <script defer src="./js/app.js?v=20261228d"></script>
 </body>
 </html>

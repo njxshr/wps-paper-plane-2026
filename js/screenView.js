@@ -157,7 +157,7 @@
             engine.setVenueFilter(selectedVenueFilter);
             renderVenueStrip(WPSPlane.Store.getState());
             if (selectedVenueFilter) {
-              onToast('已聚焦显示「' + v.shortName + '」放飞的卡通飞机（再点取消）');
+              onToast('已聚焦显示「' + v.shortName + '」放飞的纸飞机（再点取消）');
             }
           });
           venueStrip.appendChild(btn);
