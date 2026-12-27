@@ -19,7 +19,6 @@
     var navCatch = document.getElementById('nav-tab-catch');
     var navRoutes = document.getElementById('nav-tab-routes');
 
-    var categoryGrid = document.getElementById('paper-category-grid');
     var planeStyleGrid = document.getElementById('plane-style-grid');
     var messageInput = document.getElementById('launch-message-input');
     var charCount = document.getElementById('launch-char-count');
@@ -132,34 +131,6 @@
       nicknameInput.value = st.userNickname;
     }
 
-    function renderCategories() {
-      var cats = WPSPlane.DATA.CATEGORIES;
-      var order = ['wish', 'meme', 'buddy', 'lucky'];
-      categoryGrid.innerHTML = '';
-      for (var i = 0; i < order.length; i++) {
-        (function (cat) {
-          var btn = document.createElement('button');
-          btn.type = 'button';
-          btn.className = 'category-card' + (selectedCategory === cat.id ? ' selected' : '');
-          btn.style.setProperty('--cat-color', cat.color);
-          btn.dataset.cat = cat.id;
-          btn.innerHTML =
-            '<img class="cat-plane-thumb" src="' + cat.img + '" alt="" />' +
-            '<div><div class="cat-title">' + cat.label + '</div>' +
-            '<div class="cat-sub">' + cat.subLabel + '</div></div>';
-          btn.addEventListener('click', function () {
-            selectedCategory = cat.id;
-            origamiPreview.setAttribute('data-cat', cat.id);
-            selectAircraftById(cat.aircraftId);
-            WPSPlane.Sound.playFold();
-            renderCategories();
-            renderPlaneStyles();
-          });
-          categoryGrid.appendChild(btn);
-        })(cats[order[i]]);
-      }
-    }
-
     function renderPlaneStyles() {
       if (!planeStyleGrid) return;
       var list = WPSPlane.DATA.AIRCRAFT_TYPES;
@@ -178,12 +149,11 @@
             '<span>' + shortName + '</span>';
           btn.addEventListener('click', function () {
             selectedAircraftIndex = idx;
-            updateAircraftPreview();
-            if (ac.category && ac.category !== selectedCategory) {
+            if (ac.category) {
               selectedCategory = ac.category;
               origamiPreview.setAttribute('data-cat', ac.category);
-              renderCategories();
             }
+            updateAircraftPreview();
             renderPlaneStyles();
             WPSPlane.Sound.playFold();
           });
@@ -496,6 +466,11 @@
         performLaunch();
       } else if (!didDrag && (e.target === launchPlaneImg || e.target === launchAircraftPill)) {
         selectedAircraftIndex = (selectedAircraftIndex + 1) % WPSPlane.DATA.AIRCRAFT_TYPES.length;
+        var nextAc = WPSPlane.DATA.AIRCRAFT_TYPES[selectedAircraftIndex];
+        if (nextAc && nextAc.category) {
+          selectedCategory = nextAc.category;
+          origamiPreview.setAttribute('data-cat', nextAc.category);
+        }
         updateAircraftPreview();
         renderPlaneStyles();
         WPSPlane.Sound.playFold();
@@ -624,7 +599,6 @@
     }
 
     populateSelectors();
-    renderCategories();
     renderPlaneStyles();
     updateAircraftPreview();
     renderRoutesAndLogs();

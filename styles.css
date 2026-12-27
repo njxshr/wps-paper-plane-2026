@@ -837,73 +837,22 @@ button:disabled.cooldown {
   border-radius: 999px;
 }
 
-.category-grid {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 7px;
-}
-
-.category-card {
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  border-radius: 12px;
-  padding: 8px 9px;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  text-align: left;
-  transition: all 0.18s ease;
-}
-
-.category-card.selected {
-  border-color: var(--cat-color, var(--wps-blue));
-  background: rgba(45, 127, 249, 0.15);
-  box-shadow: 0 0 0 1px var(--cat-color, var(--wps-blue));
-}
-
-.cat-icon {
-  font-size: 18px;
-  flex-shrink: 0;
-}
-
-.cat-title {
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.cat-sub {
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
 /* 10 款圆角纸飞机直选网格 */
-.plane-style-picker-wrap {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  margin-top: 2px;
-}
-
-.plane-style-picker-label {
-  font-size: 10px;
-  color: var(--text-muted);
-}
-
 .plane-style-grid {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 5px;
+  gap: 6px;
 }
 
 .plane-swatch {
   border: 1px solid rgba(255, 255, 255, 0.12);
   background: rgba(255, 255, 255, 0.04);
-  border-radius: 10px;
-  padding: 5px 2px 4px;
+  border-radius: 11px;
+  padding: 6px 3px 5px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  gap: 3px;
   transition: all 0.16s ease;
 }
 
@@ -918,8 +867,8 @@ button:disabled.cooldown {
 }
 
 .plane-swatch img {
-  width: 28px;
-  height: 20px;
+  width: 30px;
+  height: 22px;
   object-fit: contain;
   display: block;
 }
