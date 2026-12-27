@@ -27,7 +27,10 @@
 
     var launchPad = document.getElementById('launch-pad');
     var origamiPreview = document.getElementById('origami-preview');
+    var launchPlaneImg = document.getElementById('launch-plane-img');
+    var launchAircraftPill = document.getElementById('launch-aircraft-pill');
     var launchBtn = document.getElementById('launch-btn');
+    var launchBtnLabel = document.getElementById('launch-btn-label');
     var launchSwipeHint = document.getElementById('launch-swipe-hint');
     var launchSuccessBanner = document.getElementById('launch-success-banner');
     var btnLaunchPoster = document.getElementById('btn-launch-poster');
@@ -35,16 +38,20 @@
 
     var catchRadarBox = document.getElementById('catch-radar-box');
     var btnCatchPlane = document.getElementById('btn-catch-plane');
+    var btnCatchPlaneLabel = document.getElementById('btn-catch-plane-label');
     var caughtCard = document.getElementById('caught-card');
     var caughtStamp = document.getElementById('caught-stamp');
     var caughtCatBadge = document.getElementById('caught-cat-badge');
+    var caughtPlaneImg = document.getElementById('caught-plane-img');
     var caughtMessage = document.getElementById('caught-message');
     var caughtAuthor = document.getElementById('caught-author');
-    var caughtCheersCount = document.getElementById('caught-cheers-count');
+    var caughtCheersNum = document.getElementById('caught-cheers-num');
     var btnCaughtCheers = document.getElementById('btn-caught-cheers');
+    var btnCaughtCheersLabel = document.getElementById('btn-caught-cheers-label');
     var btnCaughtReplyToggle = document.getElementById('btn-caught-reply-toggle');
     var btnCaughtPoster = document.getElementById('btn-caught-poster');
     var btnCatchAgain = document.getElementById('btn-catch-again');
+    var btnCatchAgainLabel = document.getElementById('btn-catch-again-label');
     var caughtReplyBox = document.getElementById('caught-reply-box');
     var caughtReplyInput = document.getElementById('caught-reply-input');
     var btnSendReply = document.getElementById('btn-send-reply');
@@ -58,10 +65,30 @@
     var importJsonInput = document.getElementById('import-json-input');
 
     var selectedCategory = 'wish';
+    var selectedAircraftIndex = 0;
     var lastLaunchedPlane = null;
     var activeCaughtPlane = null;
     var activeLogMode = 'launched';
     var inspirationIdx = 0;
+
+    function updateAircraftPreview() {
+      var list = WPSPlane.DATA.AIRCRAFT_TYPES;
+      var ac = list[selectedAircraftIndex % list.length];
+      launchPlaneImg.src = ac.src;
+      launchPlaneImg.alt = ac.name;
+      launchAircraftPill.textContent = ac.name + ' · 点击切换机型';
+    }
+
+    function selectAircraftById(acId) {
+      var list = WPSPlane.DATA.AIRCRAFT_TYPES;
+      for (var i = 0; i < list.length; i++) {
+        if (list[i].id === acId) {
+          selectedAircraftIndex = i;
+          break;
+        }
+      }
+      updateAircraftPreview();
+    }
 
     function switchTab(tabName) {
       var tabs = { launch: tabLaunch, catch: tabCatch, routes: tabRoutes };
@@ -75,6 +102,9 @@
       if (tabName === 'routes') {
         renderRoutesAndLogs();
       }
+      if (tabName === 'catch') {
+        syncCatchCooldown();
+      }
     }
 
     function populateSelectors() {
@@ -82,7 +112,7 @@
       var venues = WPSPlane.DATA.VENUES;
 
       venueSelect.innerHTML = '';
-      targetSelect.innerHTML = '<option value="all">🎲 随机漂流到全公司任意会场</option>';
+      targetSelect.innerHTML = '<option value="all">随机漂流到全公司任意会场</option>';
 
       for (var i = 0; i < venues.length; i++) {
         var v = venues[i];
@@ -113,12 +143,13 @@
           btn.style.setProperty('--cat-color', cat.color);
           btn.dataset.cat = cat.id;
           btn.innerHTML =
-            '<span class="cat-icon">' + cat.icon + '</span>' +
+            '<img class="cat-plane-thumb" src="' + cat.img + '" alt="" />' +
             '<div><div class="cat-title">' + cat.label + '</div>' +
             '<div class="cat-sub">' + cat.subLabel + '</div></div>';
           btn.addEventListener('click', function () {
             selectedCategory = cat.id;
             origamiPreview.setAttribute('data-cat', cat.id);
+            selectAircraftById(cat.aircraftId);
             WPSPlane.Sound.playFold();
             renderCategories();
           });
@@ -127,15 +158,105 @@
       }
     }
 
+    // ==================== 前端 5 秒限频倒计时控制 ====================
+    function syncLaunchCooldown() {
+      WPSPlane.RateLimit.watch(
+        'launch',
+        5000,
+        function (sec) {
+          launchBtn.disabled = true;
+          launchBtn.classList.add('cooldown');
+          launchBtnLabel.textContent = '放飞冷却中 (' + sec + 's)';
+          launchSwipeHint.textContent = '限频保护中：' + sec + ' 秒后可继续放飞下一架飞机';
+        },
+        function () {
+          launchBtn.disabled = false;
+          launchBtn.classList.remove('cooldown');
+          launchBtnLabel.textContent = '折好飞机 · 立即放飞';
+          launchSwipeHint.textContent = '向上滑动飞机，或点击下方按钮放飞（5秒冷却）';
+        }
+      );
+    }
+
+    function syncCatchCooldown() {
+      WPSPlane.RateLimit.watch(
+        'catch',
+        5000,
+        function (sec) {
+          btnCatchPlane.disabled = true;
+          btnCatchPlane.classList.add('cooldown');
+          btnCatchPlaneLabel.textContent = '盲盒信号冷却中 (' + sec + 's)';
+          btnCatchAgain.disabled = true;
+          btnCatchAgain.classList.add('cooldown');
+          btnCatchAgainLabel.textContent = '请等待 ' + sec + ' 秒后再截获下一架';
+        },
+        function () {
+          btnCatchPlane.disabled = false;
+          btnCatchPlane.classList.remove('cooldown');
+          btnCatchPlaneLabel.textContent = '伸手截获一架跨会场飞机';
+          btnCatchAgain.disabled = false;
+          btnCatchAgain.classList.remove('cooldown');
+          btnCatchAgainLabel.textContent = '再截获一架别的会场飞机';
+        }
+      );
+    }
+
+    function syncCaughtCheersCooldown() {
+      WPSPlane.RateLimit.watch(
+        'planeCheers',
+        5000,
+        function (sec) {
+          btnCaughtCheers.disabled = true;
+          btnCaughtCheers.classList.add('cooldown');
+          btnCaughtCheersLabel.textContent = '冷却(' + sec + 's)';
+        },
+        function () {
+          btnCaughtCheers.disabled = false;
+          btnCaughtCheers.classList.remove('cooldown');
+          btnCaughtCheersLabel.textContent = '隔空干杯';
+        }
+      );
+    }
+
+    function syncReplyCooldown() {
+      WPSPlane.RateLimit.watch(
+        'reply',
+        5000,
+        function (sec) {
+          btnSendReply.disabled = true;
+          btnSendReply.textContent = sec + 's';
+        },
+        function () {
+          btnSendReply.disabled = false;
+          btnSendReply.textContent = '发射';
+        }
+      );
+    }
+
     function performLaunch() {
+      var preCheck = WPSPlane.RateLimit.check('launch', 5000);
+      if (!preCheck.allowed) {
+        onToast('放飞太快啦，请等待 ' + preCheck.remainingSec + ' 秒后再折下一架飞机');
+        syncLaunchCooldown();
+        return;
+      }
+
       var text = messageInput.value.trim();
       if (!text) {
-        onToast('先写一句祝福或梗吧，也可以点「💡 灵感盲盒」一键填充～');
+        onToast('先写一句祝福或梗吧，也可以点「灵感盲盒」一键填充～');
         messageInput.focus();
         return;
       }
 
+      var gate = WPSPlane.RateLimit.consume('launch', 5000);
+      if (!gate.allowed) {
+        onToast('放飞太快啦，请等待 ' + gate.remainingSec + ' 秒后再试');
+        syncLaunchCooldown();
+        return;
+      }
+
       var st = WPSPlane.Store.getState();
+      var currentAircraft = WPSPlane.DATA.AIRCRAFT_TYPES[selectedAircraftIndex % WPSPlane.DATA.AIRCRAFT_TYPES.length];
       WPSPlane.Store.setUserIdentity(venueSelect.value, nicknameInput.value);
 
       origamiPreview.classList.remove('launching');
@@ -148,10 +269,13 @@
         venueId: venueSelect.value,
         targetVenueId: targetSelect.value,
         category: selectedCategory,
+        aircraftId: currentAircraft.id,
         message: text
       });
 
       lastLaunchedPlane = launched;
+      syncLaunchCooldown();
+
       global.setTimeout(function () {
         origamiPreview.classList.remove('launching');
         launchSuccessBanner.classList.remove('hidden');
@@ -160,22 +284,39 @@
       }, 420);
     }
 
+    function performCatch() {
+      var gate = WPSPlane.RateLimit.consume('catch', 5000);
+      if (!gate.allowed) {
+        onToast('截取盲盒限频保护中，请 ' + gate.remainingSec + ' 秒后再截获下一架');
+        syncCatchCooldown();
+        return;
+      }
+      var caught = WPSPlane.Store.catchRandomPlane(venueSelect.value);
+      WPSPlane.Sound.playCatch();
+      showCaughtPlane(caught);
+      syncCatchCooldown();
+    }
+
     function showCaughtPlane(plane, customStamp) {
       if (!plane) return;
       activeCaughtPlane = plane;
       var fromV = WPSPlane.DATA.getVenueById(plane.venueId);
       var cat = WPSPlane.DATA.getCategoryById(plane.category);
+      var aircraft = WPSPlane.DATA.getAircraftForPlane(plane);
 
       catchRadarBox.classList.add('hidden');
       caughtCard.classList.remove('hidden');
       caughtReplyBox.classList.add('hidden');
 
       caughtStamp.textContent = customStamp || ('跨越时空 · 来自 ' + fromV.shortName + ' · ' + fromV.date);
-      caughtCatBadge.textContent = cat.icon + ' ' + cat.label;
+      caughtCatBadge.textContent = cat.label + ' · ' + aircraft.name;
       caughtCatBadge.style.background = cat.glow;
+      caughtPlaneImg.src = aircraft.src;
+      caughtPlaneImg.alt = aircraft.name;
       caughtMessage.textContent = plane.message;
       caughtAuthor.textContent = '放飞人：' + plane.author;
-      caughtCheersCount.textContent = '🥂 ' + (plane.cheers || 0) + ' 次干杯';
+      caughtCheersNum.textContent = (plane.cheers || 0) + ' 次干杯';
+      syncCaughtCheersCooldown();
     }
 
     function renderRoutesAndLogs() {
@@ -206,7 +347,7 @@
       if (!ids || ids.length === 0) {
         myLogList.innerHTML =
           '<div class="log-empty">' +
-          (activeLogMode === 'launched' ? '你还没有放飞过纸飞机，去第一页折一只吧 ✈️' : '还没有截获其他会场的纸飞机，去「截获盲盒」试试手气 📡') +
+          (activeLogMode === 'launched' ? '你还没有放飞过卡通飞机，去第一页放飞一架吧！' : '还没有截获其他会场的飞机，去「截获盲盒」试试手气！') +
           '</div>';
         return;
       }
@@ -216,13 +357,13 @@
         if (!plane) continue;
         (function (p) {
           var v = WPSPlane.DATA.getVenueById(p.venueId);
-          var cat = WPSPlane.DATA.getCategoryById(p.category);
+          var aircraft = WPSPlane.DATA.getAircraftForPlane(p);
           var item = document.createElement('div');
           item.className = 'log-item';
           item.innerHTML =
             '<div class="log-item-top">' +
-            '<span>' + cat.icon + ' ' + v.shortName + ' · ' + p.author + '</span>' +
-            '<span>🥂 ' + (p.cheers || 0) + '</span>' +
+            '<span class="log-item-meta"><img class="log-plane-thumb" src="' + aircraft.src + '" alt="" />' + v.shortName + ' · ' + p.author + '</span>' +
+            '<span class="inline-icon-stat"><img class="ui-icon xs" src="./assets/ui-cheers.png" alt="" />' + (p.cheers || 0) + '</span>' +
             '</div>' +
             '<p class="log-item-text">' + p.message + '</p>';
 
@@ -232,7 +373,7 @@
           var posterBtn = document.createElement('button');
           posterBtn.type = 'button';
           posterBtn.className = 'mini-pill-btn';
-          posterBtn.textContent = '🖼️ 纪念海报';
+          posterBtn.innerHTML = '<img class="ui-icon xs" src="./assets/ui-poster.png" alt="" /><span>纪念海报</span>';
           posterBtn.addEventListener('click', function () {
             onOpenPoster(p, activeLogMode === 'launched' ? '我的起飞纪念' : '跨会场截获纪念');
           });
@@ -240,13 +381,13 @@
           var shareBtn = document.createElement('button');
           shareBtn.type = 'button';
           shareBtn.className = 'mini-pill-btn ghost';
-          shareBtn.textContent = '🔗 复制分享卡片链接';
+          shareBtn.textContent = '复制分享卡片链接';
           shareBtn.addEventListener('click', function () {
             var base = global.location.href.split('?')[0].split('#')[0];
             var shareUrl = base + '?mode=mobile&plane=' + WPSPlane.Store.encodeSharePlane(p);
             if (global.navigator.clipboard && global.navigator.clipboard.writeText) {
               global.navigator.clipboard.writeText(shareUrl).then(function () {
-                onToast('已复制单架纸飞机分享链接，好友打开即可拆看！');
+                onToast('已复制单架飞机分享链接，好友打开即可拆看！');
               }).catch(function () {
                 onToast('分享链接已生成：' + shareUrl);
               });
@@ -295,15 +436,18 @@
 
     launchBtn.addEventListener('click', performLaunch);
 
-    // 上滑手势发射支持
+    // 上滑手势发射支持 + 点击预览图切换卡通机型
     var startY = null;
+    var didDrag = false;
     launchPad.addEventListener('pointerdown', function (e) {
-      if (e.target === launchBtn) return;
+      if (e.target === launchBtn || launchBtn.contains(e.target)) return;
       startY = e.clientY;
+      didDrag = false;
     });
     launchPad.addEventListener('pointermove', function (e) {
       if (startY === null) return;
       var dy = e.clientY - startY;
+      if (Math.abs(dy) > 8) didDrag = true;
       if (dy < 0) {
         var lift = Math.max(-44, dy * 0.55);
         origamiPreview.style.transform = 'translateY(' + lift + 'px) scale(1.05)';
@@ -316,8 +460,10 @@
       origamiPreview.style.transform = '';
       if (dy < -42) {
         performLaunch();
-      } else {
-        launchSwipeHint.textContent = '⬆️ 向上滑动纸飞机，或点击下方按钮放飞';
+      } else if (!didDrag && (e.target === launchPlaneImg || e.target === launchAircraftPill)) {
+        selectedAircraftIndex = (selectedAircraftIndex + 1) % WPSPlane.DATA.AIRCRAFT_TYPES.length;
+        updateAircraftPreview();
+        WPSPlane.Sound.playFold();
       }
     });
     launchPad.addEventListener('pointercancel', function () {
@@ -332,48 +478,55 @@
     });
     btnLaunchAnother.addEventListener('click', function () {
       launchSuccessBanner.classList.add('hidden');
+      if (tabLaunch.parentElement) tabLaunch.parentElement.scrollTop = 0;
       messageInput.focus();
     });
 
     // Catch Tab
-    btnCatchPlane.addEventListener('click', function () {
-      var caught = WPSPlane.Store.catchRandomPlane(venueSelect.value);
-      WPSPlane.Sound.playCatch();
-      showCaughtPlane(caught);
-    });
-
-    btnCatchAgain.addEventListener('click', function () {
-      var caught = WPSPlane.Store.catchRandomPlane(venueSelect.value);
-      WPSPlane.Sound.playCatch();
-      showCaughtPlane(caught);
-    });
+    btnCatchPlane.addEventListener('click', performCatch);
+    btnCatchAgain.addEventListener('click', performCatch);
 
     btnCaughtCheers.addEventListener('click', function () {
       if (!activeCaughtPlane) return;
+      var gate = WPSPlane.RateLimit.consume('planeCheers', 5000);
+      if (!gate.allowed) {
+        onToast('隔空干杯冷却中，请 ' + gate.remainingSec + ' 秒后再试');
+        syncCaughtCheersCooldown();
+        return;
+      }
       var updated = WPSPlane.Store.cheersPlane(activeCaughtPlane.id, venueSelect.value, nicknameInput.value);
       WPSPlane.Sound.playCheers();
+      syncCaughtCheersCooldown();
       if (updated) {
         activeCaughtPlane = updated;
-        caughtCheersCount.textContent = '🥂 ' + updated.cheers + ' 次干杯';
+        caughtCheersNum.textContent = updated.cheers + ' 次干杯';
       }
-      onToast('🥂 已向大屏与原会场发出隔空干杯！');
+      onToast('已向大屏与原会场发出隔空干杯！');
     });
 
     btnCaughtReplyToggle.addEventListener('click', function () {
       caughtReplyBox.classList.toggle('hidden');
       if (!caughtReplyBox.classList.contains('hidden')) {
         caughtReplyInput.focus();
+        syncReplyCooldown();
       }
     });
 
     btnSendReply.addEventListener('click', function () {
       var txt = caughtReplyInput.value.trim();
       if (!txt) return;
+      var gate = WPSPlane.RateLimit.consume('reply', 5000);
+      if (!gate.allowed) {
+        onToast('弹幕发送冷却中，请 ' + gate.remainingSec + ' 秒后再试');
+        syncReplyCooldown();
+        return;
+      }
       WPSPlane.Store.sendReplyBarrage(txt, venueSelect.value, nicknameInput.value);
       caughtReplyInput.value = '';
       caughtReplyBox.classList.add('hidden');
       WPSPlane.Sound.playLaunch();
-      onToast('💬 弹幕已飞入年会大屏！');
+      syncReplyCooldown();
+      onToast('弹幕已飞入年会大屏！');
     });
 
     btnCaughtPoster.addEventListener('click', function () {
@@ -419,7 +572,7 @@
         try {
           WPSPlane.Store.importJSON(String(reader.result || ''));
           renderRoutesAndLogs();
-          onToast('已导入并合并年会纸飞机数据');
+          onToast('已导入并合并年会飞机数据');
         } catch (err) {
           onToast('导入失败：' + err.message);
         }
@@ -432,17 +585,24 @@
     var sharedPlane = WPSPlane.Store.decodeSharePlaneFromURL();
     if (sharedPlane) {
       switchTab('catch');
-      showCaughtPlane(sharedPlane, '好友分享的纸飞机 · 跨越山海而来');
+      showCaughtPlane(sharedPlane, '好友分享的飞机 · 跨越山海而来');
     }
 
     populateSelectors();
     renderCategories();
+    updateAircraftPreview();
     renderRoutesAndLogs();
+    syncLaunchCooldown();
+    syncCatchCooldown();
 
     return {
       handleStoreEvent: function (evt) {
         if (evt.type === 'state:reset' || evt.type === 'state:sync') {
           populateSelectors();
+          syncLaunchCooldown();
+          syncCatchCooldown();
+          syncCaughtCheersCooldown();
+          syncReplyCooldown();
         }
         if (tabRoutes.classList.contains('active')) {
           renderRoutesAndLogs();

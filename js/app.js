@@ -14,6 +14,7 @@
     };
 
     var topSoundBtn = document.getElementById('top-sound-btn');
+    var topSoundLabel = document.getElementById('top-sound-label');
     var topHighlightsBtn = document.getElementById('top-highlights-btn');
     var highlightsModal = document.getElementById('highlights-modal');
     var closeHighlightsBtn = document.getElementById('close-highlights-btn');
@@ -52,7 +53,8 @@
 
     function updateSoundButtons() {
       var muted = WPSPlane.Sound.isMuted();
-      topSoundBtn.textContent = muted ? '🔇 静音' : '🔊 音效开';
+      topSoundLabel.textContent = muted ? '已静音' : '音效开';
+      topSoundBtn.classList.toggle('muted', muted);
     }
 
     var engine = WPSPlane.CanvasEngine.create(skyCanvas, {
@@ -89,7 +91,6 @@
       }, 30);
     }
 
-    // Resolve initial mode from query ?mode= or viewport width
     var initialMode = global.innerWidth >= 960 ? 'split' : 'mobile';
     try {
       var params = new URLSearchParams(global.location.search);
@@ -130,13 +131,12 @@
       showToast('高清纪念海报已开始下载');
     });
 
-    // Subscribe views to store
     WPSPlane.Store.subscribe(function (evt) {
       screenView.handleStoreEvent(evt);
       mobileView.handleStoreEvent(evt);
     });
 
-    // Keyboard shortcuts for host presentation
+    // Keyboard shortcuts for host presentation (also guarded by 5s rate limit for C)
     global.addEventListener('keydown', function (e) {
       var tag = e.target && e.target.tagName ? e.target.tagName.toLowerCase() : '';
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
@@ -150,8 +150,7 @@
         engine.setVortexMode(false);
       } else if (e.key === 'c' || e.key === 'C') {
         if (currentMode !== 'mobile') {
-          WPSPlane.Store.triggerGlobalCheers(WPSPlane.Store.getState().currentVenueId);
-          WPSPlane.Sound.playCheers();
+          screenView.triggerGlobalCheers();
         }
       } else if (e.key === 'l' || e.key === 'L') {
         if (currentMode !== 'mobile') {
@@ -167,7 +166,7 @@
       }
     });
 
-    // 仿真热场循环：仅在大屏可见且用户未关闭时定时模拟跨会场起飞/干杯
+    // 仿真热场循环：使用不同种类卡通飞机在曲线航线上起飞
     var simTickCount = 0;
     global.setInterval(function () {
       var st = WPSPlane.Store.getState();
@@ -187,11 +186,14 @@
         var pool = WPSPlane.DATA.INSPIRATIONS[cat];
         var msg = pool[Math.floor(Math.random() * pool.length)];
         var nick = WPSPlane.DATA.NICKNAMES[Math.floor(Math.random() * WPSPlane.DATA.NICKNAMES.length)];
+        var allTypes = WPSPlane.DATA.AIRCRAFT_TYPES;
+        var randomAc = allTypes[Math.floor(Math.random() * allTypes.length)];
         WPSPlane.Store.launchPlane({
           author: nick,
           venueId: fromV.id,
           targetVenueId: fromV.id === toV.id ? 'all' : toV.id,
           category: cat,
+          aircraftId: randomAc.id,
           message: msg,
           isSimulated: true
         });

@@ -3,6 +3,7 @@
 
   var WPSPlane = (global.WPSPlane = global.WPSPlane || {});
   var STORAGE_KEY = 'wps_plane_2026_v1';
+  var RATELIMIT_KEY = 'wps_plane_ratelimit_v1';
   var CHANNEL_NAME = 'wps-paper-plane-2026';
 
   var tabId = 'tab-' + Math.random().toString(36).slice(2, 10);
@@ -10,6 +11,94 @@
   var listeners = [];
   var state = null;
 
+  // ==================== 前端高可用限频保护（默认 5 秒冷却） ====================
+  var DEFAULT_COOLDOWN_MS = 5000;
+  var cooldownTimestamps = {};
+  var cooldownTimers = {};
+
+  function loadRateLimits() {
+    try {
+      var raw = global.sessionStorage.getItem(RATELIMIT_KEY);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          cooldownTimestamps = parsed;
+        }
+      }
+    } catch (e) {
+      cooldownTimestamps = {};
+    }
+  }
+
+  function saveRateLimits() {
+    try {
+      global.sessionStorage.setItem(RATELIMIT_KEY, JSON.stringify(cooldownTimestamps));
+    } catch (e) {}
+  }
+
+  function checkRateLimit(actionKey, cooldownMs) {
+    var ms = typeof cooldownMs === 'number' ? cooldownMs : DEFAULT_COOLDOWN_MS;
+    var last = cooldownTimestamps[actionKey] || 0;
+    var elapsed = Date.now() - last;
+    if (elapsed < ms) {
+      var rem = ms - elapsed;
+      return {
+        allowed: false,
+        remainingMs: rem,
+        remainingSec: Math.max(1, Math.ceil(rem / 1000))
+      };
+    }
+    return { allowed: true, remainingMs: 0, remainingSec: 0 };
+  }
+
+  function consumeRateLimit(actionKey, cooldownMs) {
+    var status = checkRateLimit(actionKey, cooldownMs);
+    if (!status.allowed) return status;
+    cooldownTimestamps[actionKey] = Date.now();
+    saveRateLimits();
+    return { allowed: true, remainingMs: 0, remainingSec: 0 };
+  }
+
+  function watchCooldown(actionKey, cooldownMs, onTick, onDone) {
+    var ms = typeof cooldownMs === 'number' ? cooldownMs : DEFAULT_COOLDOWN_MS;
+    if (cooldownTimers[actionKey]) {
+      global.clearInterval(cooldownTimers[actionKey]);
+      delete cooldownTimers[actionKey];
+    }
+
+    function update() {
+      var st = checkRateLimit(actionKey, ms);
+      if (!st.allowed) {
+        if (typeof onTick === 'function') onTick(st.remainingSec, st.remainingMs);
+      } else {
+        if (cooldownTimers[actionKey]) {
+          global.clearInterval(cooldownTimers[actionKey]);
+          delete cooldownTimers[actionKey];
+        }
+        if (typeof onDone === 'function') onDone();
+      }
+    }
+
+    update();
+    if (!checkRateLimit(actionKey, ms).allowed) {
+      cooldownTimers[actionKey] = global.setInterval(update, 200);
+    }
+  }
+
+  function clearAllRateLimits() {
+    cooldownTimestamps = {};
+    saveRateLimits();
+    for (var k in cooldownTimers) {
+      if (Object.prototype.hasOwnProperty.call(cooldownTimers, k)) {
+        global.clearInterval(cooldownTimers[k]);
+        delete cooldownTimers[k];
+      }
+    }
+  }
+
+  loadRateLimits();
+
+  // ==================== 状态与数据同步 ====================
   function cloneSeedPlanes() {
     var seeds = WPSPlane.DATA.SEED_PLANES;
     var list = [];
@@ -21,6 +110,7 @@
         venueId: p.venueId,
         targetVenueId: p.targetVenueId,
         category: p.category,
+        aircraftId: p.aircraftId || WPSPlane.DATA.getAircraftForPlane(p).id,
         message: p.message,
         cheers: p.cheers || 0,
         createdAt: p.createdAt || Date.now()
@@ -91,9 +181,9 @@
   }
 
   /**
-   * 生产环境多端同步扩展点（syncAdapter）：
-   * 当前静态原型使用 BroadcastChannel + localStorage 实现同机多标签页实时联动；
-   * 若需跨手机公网同屏，可在此处接入 WebSocket 房间或 WPS 轻维表 OpenAPI 轮询/推送。
+   * 生产环境多维表格同步扩展点（syncAdapter）：
+   * 前端为静态 H5 网页，正式接入 Comate 轻应用与多维表格时，
+   * 可在此处替换/叠加多维表格写入与轮询增量拉取，支持 PC 与移动端跨设备同屏。
    */
   function broadcast(eventType, payload) {
     persistState();
@@ -138,7 +228,6 @@
       }
     });
 
-    // 支持 URL 查询参数指定默认所在会场 (?venue=zhuhai)
     try {
       var params = new URLSearchParams(global.location.search);
       var venueParam = params.get('venue');
@@ -193,12 +282,20 @@
     var message = String(p.message || '').trim().slice(0, 80);
     if (!message) return null;
 
+    var cat = WPSPlane.DATA.getCategoryById(p.category || 'wish');
+    var aircraftId = p.aircraftId;
+    if (!aircraftId) {
+      var variants = cat.aircraftVariants || [cat.aircraftId || 'blue-jet'];
+      aircraftId = variants[Math.floor(Math.random() * variants.length)];
+    }
+
     var plane = {
       id: 'plane-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2, 6),
       author: String(p.author || state.userNickname || '匿名飞侠').trim().slice(0, 12),
       venueId: p.venueId || state.currentVenueId || 'wuhan',
       targetVenueId: p.targetVenueId || 'all',
       category: p.category || 'wish',
+      aircraftId: aircraftId,
       message: message,
       cheers: 0,
       createdAt: Date.now(),
@@ -233,7 +330,6 @@
       launchedSet[state.myLaunchedIds[j]] = true;
     }
 
-    // 优先挑选来自“其他会场”且尚未截获、非自己放飞的纸飞机
     var pool = state.planes.filter(function (p) {
       return p.venueId !== myVenue && !caughtSet[p.id] && !launchedSet[p.id];
     });
@@ -323,7 +419,6 @@
       return [];
     }
 
-    // Fisher-Yates shuffle
     var copy = candidates.slice();
     for (var j = copy.length - 1; j > 0; j--) {
       var r = Math.floor(Math.random() * (j + 1));
@@ -339,6 +434,7 @@
         author: winners[k].author,
         venueId: winners[k].venueId,
         category: winners[k].category,
+        aircraftId: winners[k].aircraftId,
         message: winners[k].message,
         wonAt: Date.now()
       });
@@ -357,6 +453,7 @@
 
   function resetDemo() {
     state = createDefaultState();
+    clearAllRateLimits();
     broadcast('state:reset', null);
     notify('state:reset', null);
     return state;
@@ -369,6 +466,7 @@
         v: plane.venueId,
         t: plane.targetVenueId,
         c: plane.category,
+        k: plane.aircraftId || '',
         m: plane.message,
         h: plane.cheers || 0
       };
@@ -405,6 +503,7 @@
         venueId: obj.v || 'zhuhai',
         targetVenueId: obj.t || 'all',
         category: obj.c || 'wish',
+        aircraftId: obj.k || undefined,
         message: obj.m,
         cheers: obj.h || 1,
         createdAt: Date.now()
@@ -437,6 +536,14 @@
     notify('state:sync', null);
     return state;
   }
+
+  WPSPlane.RateLimit = {
+    DEFAULT_MS: DEFAULT_COOLDOWN_MS,
+    check: checkRateLimit,
+    consume: consumeRateLimit,
+    watch: watchCooldown,
+    clearAll: clearAllRateLimits
+  };
 
   WPSPlane.Store = {
     init: init,

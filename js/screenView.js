@@ -23,10 +23,13 @@
     var hostDockToggle = document.getElementById('host-dock-toggle');
     var btnOpenLottery = document.getElementById('btn-open-lottery');
     var btnGlobalCheers = document.getElementById('btn-global-cheers');
+    var btnGlobalCheersLabel = document.getElementById('btn-global-cheers-label');
     var btnToggleSim = document.getElementById('btn-toggle-sim');
+    var btnToggleSimLabel = document.getElementById('btn-toggle-sim-label');
     var btnOpenQr = document.getElementById('btn-open-qr');
     var btnFullscreen = document.getElementById('btn-fullscreen');
     var btnDockSound = document.getElementById('btn-dock-sound');
+    var btnDockSoundLabel = document.getElementById('btn-dock-sound-label');
     var btnResetDemo = document.getElementById('btn-reset-demo');
 
     // Lottery Modal elements
@@ -47,11 +50,13 @@
     var closeDetailBtn = document.getElementById('close-plane-detail-btn');
     var detailCatBadge = document.getElementById('detail-cat-badge');
     var detailVenueStamp = document.getElementById('detail-venue-stamp');
+    var detailPlaneImg = document.getElementById('detail-plane-img');
     var detailMessage = document.getElementById('detail-message');
     var detailAuthor = document.getElementById('detail-author');
     var detailTime = document.getElementById('detail-time');
-    var detailCheersCount = document.getElementById('detail-cheers-count');
+    var detailCheersNum = document.getElementById('detail-cheers-num');
     var detailCheersBtn = document.getElementById('detail-cheers-btn');
+    var detailCheersBtnLabel = document.getElementById('detail-cheers-btn-label');
     var detailPosterBtn = document.getElementById('detail-poster-btn');
 
     // QR Modal elements
@@ -152,7 +157,7 @@
             engine.setVenueFilter(selectedVenueFilter);
             renderVenueStrip(WPSPlane.Store.getState());
             if (selectedVenueFilter) {
-              onToast('已聚焦显示「' + v.shortName + '」放飞的纸飞机（再点取消）');
+              onToast('已聚焦显示「' + v.shortName + '」放飞的卡通飞机（再点取消）');
             }
           });
           venueStrip.appendChild(btn);
@@ -188,7 +193,7 @@
       }
     }
 
-    function spawnBarrage(text, venueName, isCheers) {
+    function spawnBarrage(text, venueName, isCheers, iconSrc) {
       if (!barrageLayer) return;
       while (barrageLayer.children.length >= 6) {
         barrageLayer.removeChild(barrageLayer.firstChild);
@@ -197,11 +202,20 @@
       var pill = document.createElement('div');
       pill.className = 'barrage-pill' + (isCheers ? ' cheers-pill' : '');
 
+      if (iconSrc) {
+        var img = document.createElement('img');
+        img.className = 'barrage-thumb';
+        img.src = iconSrc;
+        img.alt = '';
+        pill.appendChild(img);
+      }
+
       var tag = document.createElement('span');
       tag.className = 'barrage-venue-tag';
       tag.textContent = venueName;
 
       var span = document.createElement('span');
+      span.className = 'barrage-text';
       span.textContent = text;
 
       pill.appendChild(tag);
@@ -221,19 +235,23 @@
       if (!plane) return;
       activeDetailPlaneId = plane.id;
       var cat = WPSPlane.DATA.getCategoryById(plane.category);
+      var aircraft = WPSPlane.DATA.getAircraftForPlane(plane);
       var fromV = WPSPlane.DATA.getVenueById(plane.venueId);
       var toLabel = !plane.targetVenueId || plane.targetVenueId === 'all'
         ? '全部会场'
         : WPSPlane.DATA.getVenueById(plane.targetVenueId).shortName;
 
-      detailCatBadge.textContent = cat.icon + ' ' + cat.label;
+      detailCatBadge.textContent = cat.label + ' · ' + aircraft.name;
       detailCatBadge.style.background = cat.glow;
       detailVenueStamp.textContent = fromV.shortName + ' → ' + toLabel;
+      detailPlaneImg.src = aircraft.src;
+      detailPlaneImg.alt = aircraft.name;
       detailMessage.textContent = plane.message;
       detailAuthor.textContent = '放飞人：' + plane.author;
       detailTime.textContent = new Date(plane.createdAt || Date.now()).toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit' });
-      detailCheersCount.textContent = '🥂 ' + (plane.cheers || 0);
+      detailCheersNum.textContent = String(plane.cheers || 0);
       detailModal.classList.remove('hidden');
+      syncDetailCheersCooldown();
     }
 
     function openLotteryModal() {
@@ -253,7 +271,7 @@
       });
 
       if (pool.length === 0) {
-        onToast('当前范围内所有纸飞机都中过奖啦，可点击「清空中奖记录」重新开始');
+        onToast('当前范围内所有飞机都中过奖啦，可点击「清空中奖记录」重新开始');
         return;
       }
 
@@ -290,14 +308,18 @@
         var w = winners[i];
         var v = WPSPlane.DATA.getVenueById(w.venueId);
         var cat = WPSPlane.DATA.getCategoryById(w.category);
+        var aircraft = WPSPlane.DATA.getAircraftForPlane(w);
         var card = document.createElement('div');
         card.className = 'winner-card';
         card.innerHTML =
           '<div class="caught-header">' +
           '<span class="caught-stamp">' + v.shortName + '</span>' +
-          '<span class="cat-badge">' + cat.icon + ' ' + cat.label + '</span>' +
+          '<span class="cat-badge">' + cat.label + '</span>' +
           '</div>' +
-          '<div class="winner-author">🎉 ' + w.author + '</div>' +
+          '<div class="winner-author-row">' +
+          '<img class="winner-plane-thumb" src="' + aircraft.src + '" alt="" />' +
+          '<div class="winner-author">' + w.author + '</div>' +
+          '</div>' +
           '<p class="winner-msg">' + w.message + '</p>';
         lotteryWinnersGrid.appendChild(card);
       }
@@ -308,9 +330,58 @@
     }
 
     function updateDockLabels(state) {
-      btnToggleSim.textContent = state.simulationEnabled ? '✨ 仿真热场: 开' : '✨ 仿真热场: 关';
+      btnToggleSimLabel.textContent = state.simulationEnabled ? '仿真热场: 开' : '仿真热场: 关';
       btnToggleSim.classList.toggle('active', state.simulationEnabled);
-      btnDockSound.textContent = WPSPlane.Sound.isMuted() ? '🔇 静音' : '🔊 音效';
+      btnDockSoundLabel.textContent = WPSPlane.Sound.isMuted() ? '已静音' : '音效';
+      btnDockSound.classList.toggle('muted', WPSPlane.Sound.isMuted());
+    }
+
+    // ==================== 5 秒限频倒计时绑定 ====================
+    function syncGlobalCheersCooldown() {
+      WPSPlane.RateLimit.watch(
+        'globalCheers',
+        5000,
+        function (sec) {
+          btnGlobalCheers.disabled = true;
+          btnGlobalCheers.classList.add('cooldown');
+          btnGlobalCheersLabel.textContent = '干杯冷却 (' + sec + 's)';
+        },
+        function () {
+          btnGlobalCheers.disabled = false;
+          btnGlobalCheers.classList.remove('cooldown');
+          btnGlobalCheersLabel.textContent = '全员隔空干杯';
+        }
+      );
+    }
+
+    function syncDetailCheersCooldown() {
+      WPSPlane.RateLimit.watch(
+        'planeCheers',
+        5000,
+        function (sec) {
+          detailCheersBtn.disabled = true;
+          detailCheersBtn.classList.add('cooldown');
+          detailCheersBtnLabel.textContent = '干杯冷却 (' + sec + 's)';
+        },
+        function () {
+          detailCheersBtn.disabled = false;
+          detailCheersBtn.classList.remove('cooldown');
+          detailCheersBtnLabel.textContent = '为这架飞机干杯';
+        }
+      );
+    }
+
+    function triggerGlobalCheersGuarded() {
+      var gate = WPSPlane.RateLimit.consume('globalCheers', 5000);
+      if (!gate.allowed) {
+        onToast('全员隔空干杯限频保护中，请 ' + gate.remainingSec + ' 秒后再试');
+        syncGlobalCheersCooldown();
+        return false;
+      }
+      WPSPlane.Store.triggerGlobalCheers(WPSPlane.Store.getState().currentVenueId);
+      WPSPlane.Sound.playCheers();
+      syncGlobalCheersCooldown();
+      return true;
     }
 
     // Bind events
@@ -342,10 +413,7 @@
       onToast('已清空中奖记录');
     });
 
-    btnGlobalCheers.addEventListener('click', function () {
-      WPSPlane.Store.triggerGlobalCheers(WPSPlane.Store.getState().currentVenueId);
-      WPSPlane.Sound.playCheers();
-    });
+    btnGlobalCheers.addEventListener('click', triggerGlobalCheersGuarded);
 
     btnToggleSim.addEventListener('click', function () {
       var st = WPSPlane.Store.getState();
@@ -387,6 +455,8 @@
 
     btnResetDemo.addEventListener('click', function () {
       WPSPlane.Store.resetDemo();
+      syncGlobalCheersCooldown();
+      syncDetailCheersCooldown();
       onToast('已恢复 2026 年会初始演示数据');
     });
 
@@ -395,10 +465,17 @@
     });
     detailCheersBtn.addEventListener('click', function () {
       if (!activeDetailPlaneId) return;
+      var gate = WPSPlane.RateLimit.consume('planeCheers', 5000);
+      if (!gate.allowed) {
+        onToast('干杯冷却中，请 ' + gate.remainingSec + ' 秒后再试');
+        syncDetailCheersCooldown();
+        return;
+      }
       var updated = WPSPlane.Store.cheersPlane(activeDetailPlaneId, WPSPlane.Store.getState().currentVenueId);
       WPSPlane.Sound.playCheers();
+      syncDetailCheersCooldown();
       if (updated) {
-        detailCheersCount.textContent = '🥂 ' + updated.cheers;
+        detailCheersNum.textContent = String(updated.cheers);
       }
     });
     detailPosterBtn.addEventListener('click', function () {
@@ -420,19 +497,23 @@
       if (evt.type === 'plane:launched' && evt.payload && evt.payload.plane) {
         var p = evt.payload.plane;
         var v = WPSPlane.DATA.getVenueById(p.venueId);
+        var ac = WPSPlane.DATA.getAircraftForPlane(p);
         engine.spawnPlaneBurst(p);
-        spawnBarrage(p.author + '：' + p.message, v.shortName, false);
+        spawnBarrage(p.author + '：' + p.message, v.shortName, false, ac.src);
       } else if (evt.type === 'cheers:triggered' && evt.payload) {
         var info = evt.payload;
         var fromV = WPSPlane.DATA.getVenueById(info.fromVenueId);
         engine.triggerCheersBurst(info.fromVenueId, info.toVenueId);
-        spawnBarrage((info.fromAuthor || '伙伴') + ' 发起了一次隔空干杯 🥂', fromV.shortName, true);
+        spawnBarrage((info.fromAuthor || '伙伴') + ' 发起了一次隔空干杯！', fromV.shortName, true, WPSPlane.DATA.UI_ICONS.cheers);
       } else if (evt.type === 'barrage:reply' && evt.payload) {
         var rep = evt.payload;
         var repV = WPSPlane.DATA.getVenueById(rep.fromVenueId);
-        spawnBarrage((rep.fromAuthor || '伙伴') + ' 回应：' + rep.text, repV.shortName, true);
+        spawnBarrage((rep.fromAuthor || '伙伴') + ' 回应：' + rep.text, repV.shortName, true, WPSPlane.DATA.UI_ICONS.sparkle);
       } else if (evt.type === 'identity:updated') {
         renderQRs();
+      } else if (evt.type === 'state:reset') {
+        syncGlobalCheersCooldown();
+        syncDetailCheersCooldown();
       }
     }
 
@@ -445,11 +526,13 @@
     renderLotteryHistory(initState);
     updateDockLabels(initState);
     renderQRs();
+    syncGlobalCheersCooldown();
 
     return {
       handleStoreEvent: handleStoreEvent,
       openDetailModal: openDetailModal,
       openLotteryModal: openLotteryModal,
+      triggerGlobalCheers: triggerGlobalCheersGuarded,
       updateSoundLabel: function () {
         updateDockLabels(WPSPlane.Store.getState());
       }

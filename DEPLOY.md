@@ -10,20 +10,25 @@
 
 ```text
 wps-paper-plane-2026/
-├── index.html             # 主页面（含大屏舞台、手机 H5、抽奖/扫码/详情/海报弹窗）
+├── index.html             # 主页面（含大屏舞台、手机 H5、抽奖/扫码/详情/海报/创意说明弹窗）
 ├── styles.css             # 深空视觉样式与响应式布局（双屏 / 大屏 / 手机端）
 ├── .nojekyll              # 禁用 GitHub Pages Jekyll 解析
 ├── .gitignore             # Git 忽略规则
 ├── README.md              # 项目概览与快速上手
 ├── SUBMISSION.md          # 金山办公「互动小工具征集表」投稿说明文案
 ├── DEPLOY.md              # 本文档：完整部署与现场使用指南
+├── assets/                # 定制卡通配图资源（零系统 Emoji）
+│   ├── bg-aurora-night.jpg        # 极光星河跨年夜空主背景图（大屏与纪念海报共用）
+│   ├── brand-logo.png             # 产品左上角定制卡通徽标与 Favicon
+│   ├── plane-*.png                # 7 种不同种类去底透明卡通飞机素材
+│   └── ui-*.png                   # 12 张定制卡通功能插画（抽奖/干杯/雷达/航线/海报等）
 └── js/
-    ├── data.js            # 6 个事业部会场、4 色 WPS 主题纸、热梗模板与初始演示数据
+    ├── data.js            # 6 个事业部会场、7 种卡通机型、UI 素材预加载与热梗模板
     ├── sound.js           # Web Audio API 合成交互音效与静音管理
     ├── qrcode.js          # 离线纯 JS QR Code 矩阵生成与 Canvas 渲染（Version 1-10, ECC M）
-    ├── store.js           # 状态管理、BroadcastChannel 跨标签实时同步、URL 分享编解码
-    ├── canvasPlanes.js    # Canvas 纸飞机星河、拖尾、干杯礼花与抽奖漩涡引擎
-    ├── poster.js          # 离屏 Canvas 750×1080 高清 PNG 纪念海报生成器
+    ├── store.js           # 状态管理、5 秒高可用限频保护、BroadcastChannel 同步与分享编解码
+    ├── canvasPlanes.js    # Canvas 极光夜空、三次贝塞尔随机曲线航线、卡通飞机与抽奖漩涡引擎
+    ├── poster.js          # 离屏 Canvas 750×1080 极光夜空高清 PNG 纪念海报生成器
     ├── screenView.js      # 大屏 HUD、弹幕层、会场时间轴与主持人控制台
     ├── mobileView.js      # 手机端三大 Tab（折纸起飞 / 截获盲盒 / 航线图鉴）
     └── app.js             # 应用启动、视图模式路由、快捷键与仿真热场定时循环

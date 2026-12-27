@@ -3,6 +3,39 @@
 
   var WPSPlane = (global.WPSPlane = global.WPSPlane || {});
 
+  function rand(min, max) {
+    return min + Math.random() * (max - min);
+  }
+
+  // 三次贝塞尔曲线求值 B(t) 与一阶导切线 B'(t)
+  function evalCubicBezier(p0, p1, p2, p3, t) {
+    var u = 1 - t;
+    var tt = t * t;
+    var uu = u * u;
+    var uuu = uu * u;
+    var ttt = tt * t;
+
+    var x = uuu * p0.x + 3 * uu * t * p1.x + 3 * u * tt * p2.x + ttt * p3.x;
+    var y = uuu * p0.y + 3 * uu * t * p1.y + 3 * u * tt * p2.y + ttt * p3.y;
+
+    var dx = 3 * uu * (p1.x - p0.x) + 6 * u * t * (p2.x - p1.x) + 3 * tt * (p3.x - p2.x);
+    var dy = 3 * uu * (p1.y - p0.y) + 6 * u * t * (p2.y - p1.y) + 3 * tt * (p3.y - p2.y);
+
+    return { x: x, y: y, dx: dx, dy: dy };
+  }
+
+  function estimateBezierLength(p0, p1, p2, p3) {
+    var steps = 16;
+    var len = 0;
+    var prev = p0;
+    for (var i = 1; i <= steps; i++) {
+      var pt = evalCubicBezier(p0, p1, p2, p3, i / steps);
+      len += Math.hypot(pt.x - prev.x, pt.y - prev.y);
+      prev = pt;
+    }
+    return Math.max(120, len);
+  }
+
   function createEngine(canvas, options) {
     var opts = options || {};
     var ctx = canvas.getContext('2d');
@@ -16,6 +49,7 @@
     var shockwaves = [];
     var vortexMode = false;
     var activeVenueFilter = null;
+    var customBgImage = WPSPlane.DATA.SKY_BG ? WPSPlane.Assets.preloadImage(WPSPlane.DATA.SKY_BG) : null;
     var rafId = null;
     var lastTime = performance.now();
 
@@ -32,36 +66,147 @@
       }
     }
 
+    /**
+     * 为巡航飞机生成随机曲线航线（4 种有机曲线：大 S 波浪、彩虹抛物弧、斜向俯冲拉升、空中大回环）
+     */
+    function buildRandomCruiseCurve(startPoint, startDir) {
+      var minY = height * 0.14;
+      var maxY = height * 0.76;
+      var padX = 95;
+      var goingRight = typeof startDir === 'boolean' ? startDir : (Math.random() < 0.5);
+      var archetype = Math.floor(Math.random() * 4);
+
+      var p0 = startPoint
+        ? { x: startPoint.x, y: startPoint.y }
+        : {
+            x: goingRight ? -padX : width + padX,
+            y: rand(minY + 20, maxY - 20)
+          };
+
+      var p3 = {
+        x: goingRight ? width + padX : -padX,
+        y: rand(minY + 15, maxY - 15)
+      };
+
+      var spanX = p3.x - p0.x;
+      var p1, p2;
+
+      if (archetype === 0) {
+        // 1. 优美大 S 曲线
+        var swing = rand(height * 0.22, height * 0.36) * (Math.random() < 0.5 ? 1 : -1);
+        p1 = {
+          x: p0.x + spanX * rand(0.24, 0.38),
+          y: Math.max(minY - 40, Math.min(maxY + 40, p0.y + swing))
+        };
+        p2 = {
+          x: p0.x + spanX * rand(0.62, 0.78),
+          y: Math.max(minY - 40, Math.min(maxY + 40, p3.y - swing))
+        };
+      } else if (archetype === 1) {
+        // 2. 高空彩虹大拱弧 / 低谷滑翔弧
+        var archHigh = Math.random() < 0.55;
+        var archY = archHigh ? rand(height * 0.05, height * 0.22) : rand(height * 0.64, height * 0.84);
+        p1 = { x: p0.x + spanX * rand(0.25, 0.4), y: archY };
+        p2 = { x: p0.x + spanX * rand(0.6, 0.75), y: archY + rand(-40, 40) };
+      } else if (archetype === 2) {
+        // 3. 俯冲拉升曲线
+        p1 = {
+          x: p0.x + spanX * rand(0.18, 0.35),
+          y: rand(height * 0.55, height * 0.82)
+        };
+        p2 = {
+          x: p0.x + spanX * rand(0.55, 0.82),
+          y: rand(height * 0.1, height * 0.32)
+        };
+      } else {
+        // 4. 宽幅盘旋绕弯曲线（中段优雅回弯）
+        var midX = width * rand(0.32, 0.68);
+        var highY = rand(height * 0.12, height * 0.32);
+        var lowY = rand(height * 0.56, height * 0.78);
+        p1 = { x: midX + (goingRight ? width * 0.2 : -width * 0.2), y: highY };
+        p2 = { x: midX + (goingRight ? -width * 0.18 : width * 0.18), y: lowY };
+      }
+
+      return {
+        p0: p0,
+        p1: p1,
+        p2: p2,
+        p3: p3,
+        t: 0,
+        arcLen: estimateBezierLength(p0, p1, p2, p3),
+        goingRight: goingRight
+      };
+    }
+
+    /**
+     * 为新起飞飞机生成从底部跑道优雅拐弯升空的随机曲线（告别直上直下）
+     */
+    function buildLaunchBurstCurve() {
+      var startX = width * rand(0.22, 0.78);
+      var startY = height * 0.88;
+      var flyRight = startX < width * 0.5 ? (Math.random() < 0.75) : (Math.random() < 0.25);
+
+      var p0 = { x: startX, y: startY };
+      // 先朝一侧斜向加速爬升，再柔和反向甩出大弧线穿过屏幕中上部
+      var bendX = flyRight ? rand(width * 0.14, width * 0.34) : -rand(width * 0.14, width * 0.34);
+      var p1 = {
+        x: Math.max(40, Math.min(width - 40, startX + bendX * 0.6)),
+        y: height * rand(0.45, 0.62)
+      };
+      var p2 = {
+        x: Math.max(40, Math.min(width - 40, startX - bendX * 0.45 + (flyRight ? width * 0.36 : -width * 0.36))),
+        y: height * rand(0.14, 0.34)
+      };
+      var p3 = {
+        x: flyRight ? width + 95 : -95,
+        y: height * rand(0.22, 0.58)
+      };
+
+      return {
+        p0: p0,
+        p1: p1,
+        p2: p2,
+        p3: p3,
+        t: 0,
+        arcLen: estimateBezierLength(p0, p1, p2, p3),
+        goingRight: flyRight
+      };
+    }
+
     function createPlaneEntity(plane, isBurst) {
       var cat = WPSPlane.DATA.getCategoryById(plane.category);
-      var fromLeft = Math.random() < 0.5;
-      var x = isBurst ? width * (0.42 + Math.random() * 0.16) : (fromLeft ? -40 - Math.random() * 160 : width + 40 + Math.random() * 160);
-      var y = isBurst ? height * 0.82 : height * (0.16 + Math.random() * 0.58);
-      var speed = isBurst ? 190 + Math.random() * 50 : 48 + Math.random() * 44;
-      var angle = isBurst
-        ? -Math.PI / 2 + (Math.random() - 0.5) * 0.65
-        : (fromLeft ? (Math.random() - 0.5) * 0.36 : Math.PI + (Math.random() - 0.5) * 0.36);
+      var aircraft = WPSPlane.DATA.getAircraftForPlane(plane);
+      var curve = isBurst ? buildLaunchBurstCurve() : buildRandomCruiseCurve();
+      if (!isBurst) {
+        // 初始散落在不同航线进度上
+        curve.t = Math.random();
+      }
+      var pt = evalCubicBezier(curve.p0, curve.p1, curve.p2, curve.p3, curve.t);
 
       return {
         plane: plane,
-        color: cat.color,
+        aircraft: aircraft,
+        color: aircraft.color || cat.color,
         glow: cat.glow,
-        x: x,
-        y: y,
-        vx: Math.cos(angle) * speed,
-        vy: Math.sin(angle) * speed,
-        baseSpeed: speed,
-        waveOffset: Math.random() * Math.PI * 2,
-        scale: isBurst ? 1.32 : 0.85 + Math.random() * 0.42,
+        curve: curve,
+        x: pt.x,
+        y: pt.y,
+        vx: pt.dx,
+        vy: pt.dy,
+        baseSpeed: isBurst ? rand(175, 220) : rand(62, 108),
+        cruiseSpeed: rand(64, 108),
+        flutterPhase: Math.random() * Math.PI * 2,
+        flutterFreq: rand(1.8, 3.0),
+        scale: isBurst ? 1.18 : rand(0.76, 1.06),
         trail: [],
-        spotlightUntil: isBurst ? performance.now() + 6200 : 0,
+        spotlightUntil: isBurst ? performance.now() + 6500 : 0,
         vortexAngle: Math.random() * Math.PI * 2,
-        vortexRadius: 80 + Math.random() * 160
+        vortexRadius: 80 + Math.random() * 165
       };
     }
 
     function syncPlanes(planesList) {
-      var maxCount = 34;
+      var maxCount = 26;
       var desired = (planesList || []).slice(0, maxCount);
       var existingMap = {};
       for (var i = 0; i < entities.length; i++) {
@@ -72,12 +217,10 @@
         var p = desired[j];
         if (existingMap[p.id]) {
           existingMap[p.id].plane = p;
+          existingMap[p.id].aircraft = WPSPlane.DATA.getAircraftForPlane(p);
           nextEntities.push(existingMap[p.id]);
         } else {
-          var ent = createPlaneEntity(p, false);
-          ent.x = Math.random() * width;
-          ent.y = height * (0.15 + Math.random() * 0.62);
-          nextEntities.push(ent);
+          nextEntities.push(createPlaneEntity(p, false));
         }
       }
       entities = nextEntities;
@@ -96,7 +239,7 @@
           vy: Math.sin(a) * sp - 20,
           life: 1,
           decay: 0.7 + Math.random() * 0.8,
-          size: 2 + Math.random() * 3.2,
+          size: 2 + Math.random() * 3.4,
           color: color
         });
       }
@@ -113,23 +256,27 @@
       }
       var burstEnt = createPlaneEntity(plane, true);
       if (found) {
+        found.aircraft = burstEnt.aircraft;
+        found.color = burstEnt.color;
+        found.curve = burstEnt.curve;
         found.x = burstEnt.x;
         found.y = burstEnt.y;
         found.vx = burstEnt.vx;
         found.vy = burstEnt.vy;
-        found.scale = 1.35;
+        found.baseSpeed = burstEnt.baseSpeed;
+        found.scale = 1.22;
         found.trail = [];
         found.spotlightUntil = burstEnt.spotlightUntil;
       } else {
         entities.unshift(burstEnt);
-        if (entities.length > 36) entities.pop();
+        if (entities.length > 28) entities.pop();
       }
       spawnParticles(burstEnt.x, burstEnt.y, burstEnt.color, 26, 1.15);
       shockwaves.push({
         x: burstEnt.x,
         y: burstEnt.y,
-        r: 8,
-        maxR: 110,
+        r: 10,
+        maxR: 115,
         alpha: 0.9,
         color: burstEnt.color
       });
@@ -145,14 +292,14 @@
       shockwaves.push({
         x: cx,
         y: cy,
-        r: 12,
-        maxR: 185,
+        r: 14,
+        maxR: 190,
         alpha: 1,
         color: '#FDE047',
-        label: '🥂 隔空干杯!'
+        isCheers: true,
+        label: '隔空干杯!'
       });
 
-      // 从底部对应会场位置发射两道礼花弧光粒子
       var venues = WPSPlane.DATA.VENUES;
       for (var v = 0; v < venues.length; v++) {
         if (venues[v].id === fromVenueId || venues[v].id === toVenueId || toVenueId === 'all') {
@@ -182,10 +329,33 @@
 
     function setVortexMode(active) {
       vortexMode = !!active;
+      if (!vortexMode) {
+        // 退出抽奖漩涡后，将各架飞机平滑分散到不同随机曲线进度，避免聚集在中心
+        for (var i = 0; i < entities.length; i++) {
+          var ent = entities[i];
+          var cur = { x: ent.x, y: ent.y };
+          var spreadDir = (i % 2 === 0);
+          var curve = buildRandomCruiseCurve(cur, spreadDir);
+          // 赋予较大初始弧度向外优雅散开
+          curve.p1.y = height * rand(0.12, 0.78);
+          curve.p2.y = height * rand(0.12, 0.78);
+          ent.curve = curve;
+          ent.baseSpeed = rand(145, 210);
+          ent.trail = [];
+        }
+      }
     }
 
     function setVenueFilter(venueId) {
       activeVenueFilter = venueId || null;
+    }
+
+    function setBackgroundImage(src) {
+      if (!src) {
+        customBgImage = null;
+        return;
+      }
+      customBgImage = WPSPlane.Assets.preloadImage(src);
     }
 
     function resize() {
@@ -199,24 +369,49 @@
     }
 
     function drawBackground(nowSec) {
-      // 深空微光渐变
-      var grad = ctx.createRadialGradient(width * 0.5, height * 0.32, 30, width * 0.5, height * 0.5, Math.max(width, height) * 0.78);
-      grad.addColorStop(0, 'rgba(37, 68, 145, 0.38)');
-      grad.addColorStop(0.5, 'rgba(13, 21, 46, 0.25)');
-      grad.addColorStop(1, 'rgba(4, 7, 17, 0.96)');
-      ctx.fillStyle = '#060A17';
-      ctx.fillRect(0, 0, width, height);
-      ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, width, height);
+      if (customBgImage && customBgImage.complete && customBgImage.naturalWidth > 0) {
+        // Cover fit 渲染极光星河跨年夜空背景图，叠加柔和暗色压层与闪烁微星以凸显卡通飞机
+        var scale = Math.max(width / customBgImage.naturalWidth, height / customBgImage.naturalHeight);
+        var dw = customBgImage.naturalWidth * scale;
+        var dh = customBgImage.naturalHeight * scale;
+        ctx.drawImage(customBgImage, (width - dw) / 2, (height - dh) / 2, dw, dh);
 
-      // 闪烁星点
-      for (var i = 0; i < stars.length; i++) {
-        var s = stars[i];
-        var alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(nowSec * s.speed + s.phase));
-        ctx.fillStyle = 'rgba(226, 232, 240, ' + alpha.toFixed(2) + ')';
-        ctx.beginPath();
-        ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
-        ctx.fill();
+        var veil = ctx.createLinearGradient(0, 0, 0, height);
+        veil.addColorStop(0, 'rgba(5, 10, 26, 0.28)');
+        veil.addColorStop(0.55, 'rgba(6, 12, 30, 0.14)');
+        veil.addColorStop(1, 'rgba(5, 10, 24, 0.48)');
+        ctx.fillStyle = veil;
+        ctx.fillRect(0, 0, width, height);
+
+        // 叠加上空闪烁微星点，让极光夜空更有呼吸感
+        for (var k = 0; k < 55; k++) {
+          var st = stars[k];
+          var sa = 0.22 + 0.58 * (0.5 + 0.5 * Math.sin(nowSec * st.speed + st.phase));
+          ctx.fillStyle = 'rgba(248, 250, 252, ' + sa.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(st.x * width, st.y * height * 0.72, st.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else {
+        // 默认深空微光渐变（待用户从 4 张候选中选定后再替换）
+        var grad = ctx.createRadialGradient(width * 0.5, height * 0.32, 30, width * 0.5, height * 0.5, Math.max(width, height) * 0.78);
+        grad.addColorStop(0, 'rgba(37, 68, 145, 0.38)');
+        grad.addColorStop(0.5, 'rgba(13, 21, 46, 0.25)');
+        grad.addColorStop(1, 'rgba(4, 7, 17, 0.96)');
+        ctx.fillStyle = '#060A17';
+        ctx.fillRect(0, 0, width, height);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, width, height);
+
+        // 闪烁星点
+        for (var i = 0; i < stars.length; i++) {
+          var s = stars[i];
+          var alpha = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(nowSec * s.speed + s.phase));
+          ctx.fillStyle = 'rgba(226, 232, 240, ' + alpha.toFixed(2) + ')';
+          ctx.beginPath();
+          ctx.arc(s.x * width, s.y * height, s.r, 0, Math.PI * 2);
+          ctx.fill();
+        }
       }
 
       // 底部跨会场航线弧光
@@ -228,8 +423,8 @@
         var x2 = ((v + 1.5) / venues.length) * width;
         var mx = (x1 + x2) / 2;
         var my = baseY - 38 - (v % 2) * 18;
-        ctx.strokeStyle = 'rgba(96, 165, 250, 0.18)';
-        ctx.lineWidth = 1.4;
+        ctx.strokeStyle = 'rgba(147, 197, 253, 0.22)';
+        ctx.lineWidth = 1.5;
         ctx.setLineDash([5, 6]);
         ctx.beginPath();
         ctx.moveTo(x1, baseY);
@@ -239,18 +434,20 @@
       ctx.restore();
     }
 
-    function drawOrigamiPlane(ent, nowMs) {
+    function drawCartoonPlane(ent, nowMs, nowSec) {
       var dim = activeVenueFilter && ent.plane.venueId !== activeVenueFilter;
-      var alpha = dim ? 0.22 : 0.96;
+      var alpha = dim ? 0.2 : 0.98;
 
-      // 拖尾丝带
-      if (ent.trail.length > 1) {
+      // 柔光曲线尾迹丝带
+      if (ent.trail.length > 2) {
         ctx.save();
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
         for (var t = 1; t < ent.trail.length; t++) {
           var ratio = t / ent.trail.length;
           ctx.strokeStyle = ent.color;
-          ctx.globalAlpha = ratio * 0.32 * alpha;
-          ctx.lineWidth = 1 + ratio * 2.2;
+          ctx.globalAlpha = ratio * 0.36 * alpha;
+          ctx.lineWidth = 1.2 + ratio * 3.0;
           ctx.beginPath();
           ctx.moveTo(ent.trail[t - 1].x, ent.trail[t - 1].y);
           ctx.lineTo(ent.trail[t].x, ent.trail[t].y);
@@ -259,49 +456,38 @@
         ctx.restore();
       }
 
-      var angle = Math.atan2(ent.vy, ent.vx);
-      var s = 15 * ent.scale;
+      var dx = ent.vx;
+      var dy = ent.vy;
+      var flyingLeft = dx < 0;
+      // 计算俯仰角并限制在合理卡通飞行仰角内，保持机身永远正向朝上不倒飞
+      var pitch = Math.atan2(dy, Math.abs(dx) || 0.001);
+      var clampedPitch = Math.max(-0.52, Math.min(0.52, pitch));
+      var bob = Math.sin(nowSec * ent.flutterFreq + ent.flutterPhase) * 2.5;
+
+      var sprite = WPSPlane.Assets.getLoadedImage(ent.aircraft.src);
+      var drawW = (ent.aircraft.baseWidth || 74) * ent.scale;
+      var drawH = sprite ? drawW * (sprite.naturalHeight / sprite.naturalWidth) : drawW * 0.65;
 
       ctx.save();
-      ctx.translate(ent.x, ent.y);
-      ctx.rotate(angle);
+      ctx.translate(ent.x, ent.y + bob);
+      if (flyingLeft) {
+        ctx.scale(-1, 1);
+      }
+      ctx.rotate(clampedPitch);
       ctx.globalAlpha = alpha;
       ctx.shadowColor = ent.color;
       ctx.shadowBlur = ent.spotlightUntil > nowMs ? 22 : 10;
 
-      // 上翼
-      ctx.fillStyle = ent.color;
-      ctx.beginPath();
-      ctx.moveTo(s * 1.25, 0);
-      ctx.lineTo(-s * 0.95, -s * 0.72);
-      ctx.lineTo(-s * 0.45, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      // 下翼
-      ctx.fillStyle = '#E2E8F0';
-      ctx.beginPath();
-      ctx.moveTo(s * 1.25, 0);
-      ctx.lineTo(-s * 0.45, 0);
-      ctx.lineTo(-s * 0.85, s * 0.68);
-      ctx.closePath();
-      ctx.fill();
-
-      // 中心折痕阴影
-      ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-      ctx.beginPath();
-      ctx.moveTo(s * 1.25, 0);
-      ctx.lineTo(-s * 0.45, 0);
-      ctx.lineTo(-s * 0.62, s * 0.25);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
-
-      // 新起飞聚光气泡
-      if (ent.spotlightUntil > nowMs) {
-        drawSpotlightTag(ent, nowMs);
+      if (sprite) {
+        ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+      } else {
+        // 极短加载间隙的柔和胶囊占位
+        ctx.fillStyle = ent.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, drawW * 0.36, drawH * 0.25, 0, 0, Math.PI * 2);
+        ctx.fill();
       }
+      ctx.restore();
     }
 
     function drawSpotlightTag(ent, nowMs) {
@@ -316,13 +502,13 @@
       var boxW = textW + padX * 2;
       var boxH = 26;
       var bx = Math.max(12, Math.min(width - boxW - 12, ent.x - boxW / 2));
-      var by = Math.max(76, ent.y - 38);
+      var by = Math.max(76, ent.y - 46);
 
       var fade = Math.min(1, (ent.spotlightUntil - nowMs) / 1000);
       ctx.globalAlpha = Math.max(0, fade);
-      ctx.fillStyle = 'rgba(13, 21, 46, 0.88)';
+      ctx.fillStyle = 'rgba(13, 21, 46, 0.9)';
       ctx.strokeStyle = ent.color;
-      ctx.lineWidth = 1.2;
+      ctx.lineWidth = 1.4;
 
       roundRect(ctx, bx, by, boxW, boxH, 13);
       ctx.fill();
@@ -362,40 +548,52 @@
         var ent = entities[i];
 
         if (vortexMode) {
-          ent.vortexAngle += dt * 3.8;
-          var targetR = 70 + (i % 6) * 26;
+          ent.vortexAngle += dt * 3.6;
+          var targetR = 78 + (i % 6) * 28;
           ent.vortexRadius += (targetR - ent.vortexRadius) * dt * 2.5;
           var tx = cx + Math.cos(ent.vortexAngle) * ent.vortexRadius;
-          var ty = cy + Math.sin(ent.vortexAngle) * ent.vortexRadius * 0.62;
+          var ty = cy + Math.sin(ent.vortexAngle) * ent.vortexRadius * 0.6;
           ent.vx = (tx - ent.x) * 6;
           ent.vy = (ty - ent.y) * 6;
           ent.x += ent.vx * dt;
           ent.y += ent.vy * dt;
         } else {
-          // 平滑巡航 + 柔和气流起伏
-          ent.vy += Math.sin(nowSec * 1.4 + ent.waveOffset) * 14 * dt;
-          var speed = Math.hypot(ent.vx, ent.vy) || 1;
-          var targetSpeed = ent.spotlightUntil > nowMs ? ent.baseSpeed * 1.15 : ent.baseSpeed;
-          var factor = 1 + ((targetSpeed - speed) / speed) * dt * 1.6;
-          ent.vx *= factor;
-          ent.vy *= factor;
+          // 沿三次贝塞尔随机曲线按近似恒定弧长速度前进
+          var curSpeed = ent.spotlightUntil > nowMs
+            ? ent.baseSpeed
+            : (ent.baseSpeed += (ent.cruiseSpeed - ent.baseSpeed) * dt * 0.8);
+          var c = ent.curve;
+          var evalNow = evalCubicBezier(c.p0, c.p1, c.p2, c.p3, c.t);
+          var tangentLen = Math.hypot(evalNow.dx, evalNow.dy) || c.arcLen;
+          var dtParam = (curSpeed * dt) / Math.max(120, tangentLen);
+          c.t += Math.min(0.04, dtParam);
 
-          ent.x += ent.vx * dt;
-          ent.y += ent.vy * dt;
+          if (c.t >= 1) {
+            // 到达边界后生成一条全新的随机曲线航线
+            ent.curve = buildRandomCruiseCurve();
+            ent.trail = [];
+            ent.scale = rand(0.76, 1.06);
+            c = ent.curve;
+          }
 
-          // 上下安全回弹
-          if (ent.y < height * 0.14) ent.vy = Math.abs(ent.vy) + 12;
-          if (ent.y > height * 0.78) ent.vy = -Math.abs(ent.vy) - 12;
-
-          // 左右环绕
-          if (ent.x > width + 80) ent.x = -70;
-          if (ent.x < -80) ent.x = width + 70;
+          var nextPt = evalCubicBezier(c.p0, c.p1, c.p2, c.p3, c.t);
+          ent.x = nextPt.x;
+          ent.y = nextPt.y;
+          ent.vx = nextPt.dx;
+          ent.vy = nextPt.dy;
         }
 
         ent.trail.push({ x: ent.x, y: ent.y });
-        if (ent.trail.length > 14) ent.trail.shift();
+        if (ent.trail.length > 18) ent.trail.shift();
 
-        drawOrigamiPlane(ent, nowMs);
+        drawCartoonPlane(ent, nowMs, nowSec);
+      }
+
+      // 第二遍统一绘制聚光气泡，确保气泡始终浮在所有卡通飞机之上不被遮挡
+      for (var s = 0; s < entities.length; s++) {
+        if (entities[s].spotlightUntil > nowMs) {
+          drawSpotlightTag(entities[s], nowMs);
+        }
       }
 
       // 更新与绘制粒子
@@ -419,11 +617,12 @@
         ctx.restore();
       }
 
-      // 更新与绘制冲击波
+      // 更新与绘制冲击波（干杯时搭配定制香槟插画）
+      var cheersSprite = WPSPlane.Assets.getLoadedImage(WPSPlane.DATA.UI_ICONS.cheers);
       for (var w = shockwaves.length - 1; w >= 0; w--) {
         var sw = shockwaves[w];
         sw.r += (sw.maxR - sw.r) * dt * 3.4 + 28 * dt;
-        sw.alpha -= dt * 0.85;
+        sw.alpha -= dt * 0.8;
         if (sw.alpha <= 0) {
           shockwaves.splice(w, 1);
           continue;
@@ -431,16 +630,19 @@
         ctx.save();
         ctx.globalAlpha = sw.alpha;
         ctx.strokeStyle = sw.color;
-        ctx.lineWidth = 2.4;
+        ctx.lineWidth = 2.6;
         ctx.beginPath();
         ctx.arc(sw.x, sw.y, sw.r, 0, Math.PI * 2);
         ctx.stroke();
 
+        if (sw.isCheers && cheersSprite) {
+          ctx.drawImage(cheersSprite, sw.x - 28, sw.y - 54, 56, 56);
+        }
         if (sw.label) {
           ctx.font = '800 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
           ctx.fillStyle = '#FDE047';
           ctx.textAlign = 'center';
-          ctx.fillText(sw.label, sw.x, sw.y - 10);
+          ctx.fillText(sw.label, sw.x, sw.y + 24);
         }
         ctx.restore();
       }
@@ -455,7 +657,7 @@
       var cy = e.clientY - rect.top;
 
       var best = null;
-      var bestDist = 34;
+      var bestDist = 44;
       for (var i = entities.length - 1; i >= 0; i--) {
         var d = Math.hypot(entities[i].x - cx, entities[i].y - cy);
         if (d < bestDist) {
@@ -487,6 +689,7 @@
       triggerConfetti: triggerConfetti,
       setVortexMode: setVortexMode,
       setVenueFilter: setVenueFilter,
+      setBackgroundImage: setBackgroundImage,
       resize: resize,
       destroy: function () {
         if (rafId) global.cancelAnimationFrame(rafId);

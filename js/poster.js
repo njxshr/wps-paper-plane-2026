@@ -4,20 +4,21 @@
   var WPSPlane = (global.WPSPlane = global.WPSPlane || {});
 
   function wrapLines(ctx, text, maxWidth) {
-    var chars = Array.from(String(text || ''));
+    // 保持连续英文单词和数字（如 2026、WPS、Ctrl+S）不断行拆分，中文逐字自然换行
+    var tokens = String(text || '').match(/[A-Za-z0-9._+-]+|[\s\S]/g) || [];
     var lines = [];
     var line = '';
-    for (var i = 0; i < chars.length; i++) {
-      var ch = chars[i];
-      if (ch === '\n') {
+    for (var i = 0; i < tokens.length; i++) {
+      var tok = tokens[i];
+      if (tok === '\n') {
         lines.push(line);
         line = '';
         continue;
       }
-      var test = line + ch;
+      var test = line + tok;
       if (ctx.measureText(test).width > maxWidth && line.length > 0) {
         lines.push(line);
-        line = ch;
+        line = tok === ' ' ? '' : tok;
       } else {
         line = test;
       }
@@ -49,19 +50,34 @@
     var ctx = canvas.getContext('2d');
 
     var cat = WPSPlane.DATA.getCategoryById(plane.category);
+    var aircraft = WPSPlane.DATA.getAircraftForPlane(plane);
     var fromVenue = WPSPlane.DATA.getVenueById(plane.venueId);
     var targetLabel =
       !plane.targetVenueId || plane.targetVenueId === 'all'
         ? '全公司跨会场云端'
         : WPSPlane.DATA.getVenueById(plane.targetVenueId).shortName;
 
-    // 背景星空渐变
-    var bg = ctx.createLinearGradient(0, 0, width, height);
-    bg.addColorStop(0, '#070C1E');
-    bg.addColorStop(0.5, '#101B3E');
-    bg.addColorStop(1, '#060916');
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, width, height);
+    // 背景：优先铺满极光星河夜空背景图 + 暗蓝压层，未加载时平滑降级为星空渐变
+    var bgImg = WPSPlane.Assets.getLoadedImage(WPSPlane.DATA.SKY_BG);
+    if (bgImg) {
+      var bgScale = Math.max(width / bgImg.naturalWidth, height / bgImg.naturalHeight);
+      var bdw = bgImg.naturalWidth * bgScale;
+      var bdh = bgImg.naturalHeight * bgScale;
+      ctx.drawImage(bgImg, (width - bdw) / 2, (height - bdh) / 2, bdw, bdh);
+      var overlay = ctx.createLinearGradient(0, 0, 0, height);
+      overlay.addColorStop(0, 'rgba(6, 10, 25, 0.45)');
+      overlay.addColorStop(0.45, 'rgba(7, 12, 30, 0.32)');
+      overlay.addColorStop(1, 'rgba(5, 9, 22, 0.72)');
+      ctx.fillStyle = overlay;
+      ctx.fillRect(0, 0, width, height);
+    } else {
+      var bg = ctx.createLinearGradient(0, 0, width, height);
+      bg.addColorStop(0, '#070C1E');
+      bg.addColorStop(0.5, '#101B3E');
+      bg.addColorStop(1, '#060916');
+      ctx.fillStyle = bg;
+      ctx.fillRect(0, 0, width, height);
+    }
 
     // 极光光晕
     var glow = ctx.createRadialGradient(width * 0.72, 240, 20, width * 0.72, 240, 380);
@@ -81,53 +97,40 @@
       ctx.fill();
     }
 
-    // 顶部品牌标
+    // 顶部品牌标与徽章图
+    var brandImg = WPSPlane.Assets.getLoadedImage(WPSPlane.DATA.UI_ICONS.brand);
+    if (brandImg) {
+      ctx.drawImage(brandImg, 60, 58, 86, 86);
+    }
+
     ctx.fillStyle = '#93C5FD';
     ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText('KINGSOFT OFFICE · 2026 跨会场年会', 60, 86);
+    ctx.fillText('KINGSOFT OFFICE · 2026 跨会场年会', brandImg ? 164 : 60, 88);
 
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 46px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText('纸飞机隔空干杯', 60, 148);
+    ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.fillText('纸飞机隔空干杯', brandImg ? 164 : 60, 142);
 
-    // 中央折纸插画
+    // 中央定制卡通飞机插画
+    var planeImg = WPSPlane.Assets.getLoadedImage(aircraft.src);
     ctx.save();
-    ctx.translate(width / 2, 290);
-    ctx.rotate(-0.14);
-    ctx.shadowColor = cat.color;
-    ctx.shadowBlur = 34;
-
-    ctx.fillStyle = cat.color;
-    ctx.beginPath();
-    ctx.moveTo(130, -20);
-    ctx.lineTo(-110, -85);
-    ctx.lineTo(-42, 0);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = '#E2E8F0';
-    ctx.beginPath();
-    ctx.moveTo(130, -20);
-    ctx.lineTo(-42, 0);
-    ctx.lineTo(-92, 74);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.45)';
-    ctx.beginPath();
-    ctx.moveTo(130, -20);
-    ctx.lineTo(-42, 0);
-    ctx.lineTo(-56, 30);
-    ctx.closePath();
-    ctx.fill();
+    ctx.translate(width / 2, 286);
+    ctx.rotate(-0.1);
+    ctx.shadowColor = aircraft.color || cat.color;
+    ctx.shadowBlur = 32;
+    if (planeImg) {
+      var pw = 310;
+      var ph = pw * (planeImg.naturalHeight / planeImg.naturalWidth);
+      ctx.drawImage(planeImg, -pw / 2, -ph / 2, pw, ph);
+    }
     ctx.restore();
 
     // 卡片正文区
     ctx.save();
-    ctx.fillStyle = 'rgba(15, 23, 48, 0.84)';
+    ctx.fillStyle = 'rgba(15, 23, 48, 0.86)';
     ctx.strokeStyle = cat.color;
     ctx.lineWidth = 2.5;
-    roundRect(ctx, 56, 410, width - 112, 470, 28);
+    roundRect(ctx, 56, 412, width - 112, 468, 28);
     ctx.fill();
     ctx.stroke();
     ctx.restore();
@@ -135,17 +138,17 @@
     // 分类胶囊
     ctx.save();
     ctx.fillStyle = cat.color;
-    roundRect(ctx, 92, 448, 178, 42, 21);
+    roundRect(ctx, 92, 448, 152, 42, 21);
     ctx.fill();
     ctx.fillStyle = '#FFFFFF';
     ctx.font = '700 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText(cat.icon + ' ' + cat.label, 114, 476);
+    ctx.fillText(cat.label, 128, 476);
     ctx.restore();
 
     // 时空邮戳
     ctx.fillStyle = '#FDE047';
     ctx.font = '600 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText((actionLabel || '跨会场留念') + ' · ' + fromVenue.date, 292, 476);
+    ctx.fillText((actionLabel || '跨会场留念') + ' · ' + fromVenue.date, 266, 476);
 
     // 留言文字换行
     ctx.fillStyle = '#F8FAFC';
@@ -165,21 +168,26 @@
     ctx.stroke();
 
     ctx.fillStyle = '#CBD5E1';
-    ctx.font = '600 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText('✈️ ' + fromVenue.shortName + '  →  ' + targetLabel, 92, 835);
+    ctx.font = '600 23px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
+    ctx.fillText('机型：' + aircraft.name + '  |  ' + fromVenue.shortName + ' → ' + targetLabel, 92, 832);
 
     ctx.fillStyle = '#94A3B8';
     ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText('放飞人：' + plane.author + '    |    🥂 已干杯 ' + (plane.cheers || 0) + ' 次', 92, 868);
+    ctx.fillText('放飞人：' + plane.author + '    |    已隔空干杯 ' + (plane.cheers || 0) + ' 次', 92, 866);
 
-    // 底部印章
+    // 底部印章与定制香槟插画
+    var cheersImg = WPSPlane.Assets.getLoadedImage(WPSPlane.DATA.UI_ICONS.cheers);
+    if (cheersImg) {
+      ctx.drawImage(cheersImg, 58, 944, 72, 72);
+    }
+
     ctx.fillStyle = '#94A3B8';
     ctx.font = '500 22px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText('分头办年会 · 隔空一起玩 · 2026 金山办公', 60, 976);
+    ctx.fillText('分头办年会 · 隔空一起玩 · 2026 金山办公', cheersImg ? 142 : 60, 974);
 
     ctx.fillStyle = '#FDE047';
     ctx.font = '700 24px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
-    ctx.fillText('🥂 干杯！愿来年灵感常伴、文档永存', 60, 1018);
+    ctx.fillText('隔空干杯！愿来年灵感常伴、文档永存', cheersImg ? 142 : 60, 1014);
 
     return canvas.toDataURL('image/png');
   }
