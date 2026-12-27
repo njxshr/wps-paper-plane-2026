@@ -20,6 +20,7 @@
     var navRoutes = document.getElementById('nav-tab-routes');
 
     var categoryGrid = document.getElementById('paper-category-grid');
+    var planeStyleGrid = document.getElementById('plane-style-grid');
     var messageInput = document.getElementById('launch-message-input');
     var charCount = document.getElementById('launch-char-count');
     var btnInspiration = document.getElementById('btn-inspiration');
@@ -152,9 +153,42 @@
             selectAircraftById(cat.aircraftId);
             WPSPlane.Sound.playFold();
             renderCategories();
+            renderPlaneStyles();
           });
           categoryGrid.appendChild(btn);
         })(cats[order[i]]);
+      }
+    }
+
+    function renderPlaneStyles() {
+      if (!planeStyleGrid) return;
+      var list = WPSPlane.DATA.AIRCRAFT_TYPES;
+      var currentIdx = selectedAircraftIndex % list.length;
+      planeStyleGrid.innerHTML = '';
+      for (var i = 0; i < list.length; i++) {
+        (function (ac, idx) {
+          var shortName = ac.name.replace('纸飞机', '');
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'plane-swatch' + (idx === currentIdx ? ' selected' : '');
+          btn.style.setProperty('--swatch-color', ac.color);
+          btn.title = ac.name;
+          btn.innerHTML =
+            '<img src="' + ac.src + '" alt="' + ac.name + '" />' +
+            '<span>' + shortName + '</span>';
+          btn.addEventListener('click', function () {
+            selectedAircraftIndex = idx;
+            updateAircraftPreview();
+            if (ac.category && ac.category !== selectedCategory) {
+              selectedCategory = ac.category;
+              origamiPreview.setAttribute('data-cat', ac.category);
+              renderCategories();
+            }
+            renderPlaneStyles();
+            WPSPlane.Sound.playFold();
+          });
+          planeStyleGrid.appendChild(btn);
+        })(list[i], i);
       }
     }
 
@@ -463,6 +497,7 @@
       } else if (!didDrag && (e.target === launchPlaneImg || e.target === launchAircraftPill)) {
         selectedAircraftIndex = (selectedAircraftIndex + 1) % WPSPlane.DATA.AIRCRAFT_TYPES.length;
         updateAircraftPreview();
+        renderPlaneStyles();
         WPSPlane.Sound.playFold();
       }
     });
@@ -590,6 +625,7 @@
 
     populateSelectors();
     renderCategories();
+    renderPlaneStyles();
     updateAircraftPreview();
     renderRoutesAndLogs();
     syncLaunchCooldown();
