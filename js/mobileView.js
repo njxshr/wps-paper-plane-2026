@@ -185,18 +185,18 @@
         function (sec) {
           btnCatchPlane.disabled = true;
           btnCatchPlane.classList.add('cooldown');
-          btnCatchPlaneLabel.textContent = '盲盒信号冷却中 (' + sec + 's)';
+          btnCatchPlaneLabel.textContent = '雷达信号冷却中 (' + sec + 's)';
           btnCatchAgain.disabled = true;
           btnCatchAgain.classList.add('cooldown');
-          btnCatchAgainLabel.textContent = '请等待 ' + sec + ' 秒后再截获下一架';
+          btnCatchAgainLabel.textContent = '请等待 ' + sec + ' 秒后再截取下一架';
         },
         function () {
           btnCatchPlane.disabled = false;
           btnCatchPlane.classList.remove('cooldown');
-          btnCatchPlaneLabel.textContent = '伸手截获一架跨会场飞机';
+          btnCatchPlaneLabel.textContent = '伸手截取一架跨会场飞机';
           btnCatchAgain.disabled = false;
           btnCatchAgain.classList.remove('cooldown');
-          btnCatchAgainLabel.textContent = '再截获一架别的会场飞机';
+          btnCatchAgainLabel.textContent = '再截取一架别的会场飞机';
         }
       );
     }
@@ -287,7 +287,7 @@
     function performCatch() {
       var gate = WPSPlane.RateLimit.consume('catch', 5000);
       if (!gate.allowed) {
-        onToast('截取盲盒限频保护中，请 ' + gate.remainingSec + ' 秒后再截获下一架');
+        onToast('截取飞机限频保护中，请 ' + gate.remainingSec + ' 秒后再截取下一架');
         syncCatchCooldown();
         return;
       }
@@ -347,7 +347,7 @@
       if (!ids || ids.length === 0) {
         myLogList.innerHTML =
           '<div class="log-empty">' +
-          (activeLogMode === 'launched' ? '你还没有放飞过卡通飞机，去第一页放飞一架吧！' : '还没有截获其他会场的飞机，去「截获盲盒」试试手气！') +
+          (activeLogMode === 'launched' ? '你还没有放飞过纸飞机，去第一页放飞一架吧！' : '还没有截取其他会场的飞机，去「截取飞机」试试手气！') +
           '</div>';
         return;
       }

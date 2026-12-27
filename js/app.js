@@ -15,6 +15,9 @@
 
     var topSoundBtn = document.getElementById('top-sound-btn');
     var topSoundLabel = document.getElementById('top-sound-label');
+    var topTutorialBtn = document.getElementById('top-tutorial-btn');
+    var tutorialModal = document.getElementById('tutorial-modal');
+    var closeTutorialBtn = document.getElementById('close-tutorial-btn');
     var topHighlightsBtn = document.getElementById('top-highlights-btn');
     var highlightsModal = document.getElementById('highlights-modal');
     var closeHighlightsBtn = document.getElementById('close-highlights-btn');
@@ -112,6 +115,13 @@
     });
     updateSoundButtons();
 
+    topTutorialBtn.addEventListener('click', function () {
+      tutorialModal.classList.remove('hidden');
+    });
+    closeTutorialBtn.addEventListener('click', function () {
+      tutorialModal.classList.add('hidden');
+    });
+
     topHighlightsBtn.addEventListener('click', function () {
       highlightsModal.classList.remove('hidden');
     });
@@ -147,6 +157,7 @@
         document.getElementById('qr-modal').classList.add('hidden');
         posterModal.classList.add('hidden');
         highlightsModal.classList.add('hidden');
+        tutorialModal.classList.add('hidden');
         engine.setVortexMode(false);
       } else if (e.key === 'c' || e.key === 'C') {
         if (currentMode !== 'mobile') {

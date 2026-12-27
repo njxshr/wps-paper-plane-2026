@@ -17,7 +17,7 @@
         </span>
         <div class="brand-titles">
           <span class="brand-main">纸飞机隔空干杯</span>
-          <span class="brand-sub">金山办公 2026 跨会场互动原型</span>
+          <span class="brand-sub">金山办公 2026 跨会场互动</span>
         </div>
       </div>
 
@@ -31,6 +31,10 @@
         <button id="top-sound-btn" class="icon-chip" type="button" title="音效开关">
           <img class="ui-icon sm" src="./assets/ui-sound.png" alt="" />
           <span id="top-sound-label">音效开</span>
+        </button>
+        <button id="top-tutorial-btn" class="icon-chip" type="button" title="查看使用教程">
+          <img class="ui-icon sm" src="./assets/ui-routes.png" alt="" />
+          <span>使用教程</span>
         </button>
         <button id="top-highlights-btn" class="icon-chip accent" type="button" title="查看玩法亮点">
           <img class="ui-icon sm" src="./assets/ui-idea.png" alt="" />
@@ -206,8 +210,8 @@
                 </div>
               </section>
 
-              <!-- Tab 2: 截获盲盒 -->
-              <section id="tab-catch" class="mobile-tab" aria-label="截获盲盒">
+              <!-- Tab 2: 截取飞机 -->
+              <section id="tab-catch" class="mobile-tab" aria-label="截取飞机">
                 <div id="catch-radar-box" class="catch-radar-box">
                   <div class="radar-rings" aria-hidden="true">
                     <span class="ring r1"></span>
@@ -219,7 +223,7 @@
                   <p class="radar-desc">就算小年会时间地点不同，也能拆开另一场伙伴放飞的卡通飞机，隔空回敬一杯！</p>
                   <button id="btn-catch-plane" class="primary-catch-btn" type="button">
                     <img class="ui-icon sm" src="./assets/ui-radar.png" alt="" />
-                    <span id="btn-catch-plane-label">伸手截获一架跨会场飞机</span>
+                    <span id="btn-catch-plane-label">伸手截取一架跨会场飞机</span>
                   </button>
                 </div>
 
@@ -262,7 +266,7 @@
 
                   <button id="btn-catch-again" class="catch-again-btn" type="button">
                     <img class="ui-icon xs" src="./assets/ui-radar.png" alt="" />
-                    <span id="btn-catch-again-label">再截获一架别的会场飞机</span>
+                    <span id="btn-catch-again-label">再截取一架别的会场飞机</span>
                   </button>
                 </div>
               </section>
@@ -295,7 +299,7 @@
               </button>
               <button id="nav-tab-catch" class="nav-item" type="button" data-tab="catch">
                 <img class="nav-img-icon" src="./assets/ui-radar.png" alt="" />
-                <span class="nav-text">截获盲盒</span>
+                <span class="nav-text">截取飞机</span>
               </button>
               <button id="nav-tab-routes" class="nav-item" type="button" data-tab="routes">
                 <img class="nav-img-icon" src="./assets/ui-routes.png" alt="" />
@@ -458,6 +462,37 @@
         <div class="highlight-item">
           <strong>3. 浓郁 WPS 办公人基因</strong>
           <p>多款定制卡通机型对应 WPS 文字/表格/演示/灵犀 AI，内置办公人热梗灵感盲盒、5 秒防刷高可用限频保护与个人纪念海报生成，可作为大屏主视觉、暖场互动与抽奖环节使用。</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 弹窗 6：使用教程 -->
+  <div id="tutorial-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-modal-title">
+    <div class="modal-card highlights-card glass-panel">
+      <div class="modal-header">
+        <h2 id="tutorial-modal-title" class="modal-title with-icon">
+          <img class="ui-icon md" src="./assets/ui-routes.png" alt="" />
+          <span>使用教程</span>
+        </h2>
+        <button id="close-tutorial-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
+      </div>
+      <div class="highlights-body">
+        <div class="highlight-item">
+          <strong>第一步：选择视图模式（顶部居中切换）</strong>
+          <p>桌面端默认为「双屏演示」（左大屏 + 右手机端同步体验）；现场 LED 投屏请切换「大屏投屏」（或访问 <code>?mode=screen</code>）；员工扫码自动进入「手机互动」（<code>?mode=mobile</code>）。</p>
+        </div>
+        <div class="highlight-item">
+          <strong>第二步：手机端三大核心玩法</strong>
+          <p>① <b>折纸起飞</b>：选会场与花名，挑 WPS 主题与 10 款圆角纸飞机配色（点击发射台预览图可循环切换），写祝福或点「灵感盲盒」，上滑或点按钮放飞；<br />② <b>截取飞机</b>：随机截取其他会场的纸飞机，可隔空干杯、回句弹幕直达大屏、生成高清纪念海报；<br />③ <b>航线图鉴</b>：查看 6 大分会场接力时间轴及我放飞/截取的纸飞机记录，支持复制单架分享链接。</p>
+        </div>
+        <div class="highlight-item">
+          <strong>第三步：大屏主持人控台与快捷键</strong>
+          <p>点击大屏任意纸飞机可查看详情并干杯；底部控台支持「天降神签抽奖」「全员隔空干杯」「仿真热场开关」「扫码大窗」「全屏」「静音」「重置数据」。快捷键：<code>F</code> 全屏、<code>C</code> 全员干杯、<code>L</code> 抽奖、<code>Esc</code> 关闭弹窗。</p>
+        </div>
+        <div class="highlight-item">
+          <strong>第四步：高可用限频与数据说明</strong>
+          <p>为保障活动高并发稳定运行，折纸放飞、全员隔空干杯、截取飞机、单架干杯与弹幕回应均内置 <b>5 秒冷却限频</b>。当前体验版默认使用浏览器本地同步，正式上线接入多维表格并部署到 Comate 轻应用即可支持跨设备千人同屏。</p>
         </div>
       </div>
     </div>
