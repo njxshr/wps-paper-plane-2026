@@ -58,7 +58,7 @@
             <h1 class="hud-title">纸飞机隔空干杯</h1>
             <div class="hud-kpis">
               <div class="kpi-item">
-                <span class="kpi-label">已起飞卡通飞机</span>
+                <span class="kpi-label">已起飞纸飞机</span>
                 <strong id="kpi-planes" class="kpi-value">0</strong>
               </div>
               <div class="kpi-divider"></div>
@@ -79,7 +79,7 @@
               <canvas id="mini-qr-canvas" width="92" height="92"></canvas>
             </div>
             <div class="mini-qr-meta">
-              <div class="mini-qr-title">扫码放飞卡通飞机</div>
+              <div class="mini-qr-title">扫码放飞纸飞机</div>
               <div class="mini-qr-desc">PC 与移动端协同互动 · 点击放大</div>
               <button id="copy-mobile-link-btn" class="mini-copy-btn" type="button">复制手机端链接</button>
             </div>
@@ -157,7 +157,7 @@
             <div class="mobile-content">
               <!-- Tab 1: 折纸起飞 -->
               <section id="tab-launch" class="mobile-tab active" aria-label="折纸起飞">
-                <div class="section-label">1. 选一种 WPS 主题卡通飞机</div>
+                <div class="section-label">1. 选一种 WPS 主题纸飞机</div>
                 <div id="paper-category-grid" class="category-grid"></div>
 
                 <div class="section-label-row">
@@ -180,8 +180,8 @@
                 <!-- 卡通飞机滑动发射台 -->
                 <div id="launch-pad" class="launch-pad">
                   <div id="origami-preview" class="origami-preview" data-cat="wish" title="点击可切换不同卡通机型">
-                    <img id="launch-plane-img" class="launch-plane-img" src="./assets/plane-blue-jet.png" alt="当前卡通飞机" draggable="false" />
-                    <div id="launch-aircraft-pill" class="aircraft-switch-pill">蓝翼星光客机 · 点击切换机型</div>
+                    <img id="launch-plane-img" class="launch-plane-img" src="./assets/paper-planes/pp-blue-level.png" alt="当前立体纸飞机" draggable="false" />
+                    <div id="launch-aircraft-pill" class="aircraft-switch-pill">蓝翼星光纸飞机 · 点击切换纸飞机</div>
                     <div id="launch-swipe-hint" class="swipe-hint">向上滑动飞机，或点击下方按钮放飞（5秒冷却）</div>
                   </div>
                   <button id="launch-btn" class="primary-launch-btn" type="button">
@@ -229,7 +229,7 @@
                     <span id="caught-cat-badge" class="cat-badge">祝福签</span>
                   </div>
                   <div class="caught-plane-showcase">
-                    <img id="caught-plane-img" class="caught-plane-img" src="./assets/plane-blue-jet.png" alt="截获的卡通飞机" />
+                    <img id="caught-plane-img" class="caught-plane-img" src="./assets/paper-planes/pp-blue-level.png" alt="截获的纸飞机" />
                   </div>
                   <p id="caught-message" class="caught-message"></p>
                   <div class="caught-footer">
@@ -290,7 +290,7 @@
             <!-- 手机端底部 Tab 导航 -->
             <nav class="mobile-bottom-nav" aria-label="手机端导航">
               <button id="nav-tab-launch" class="nav-item active" type="button" data-tab="launch">
-                <img class="nav-img-icon" src="./assets/plane-blue-jet.png" alt="" />
+                <img class="nav-img-icon" src="./assets/paper-planes/pp-blue-level.png" alt="" />
                 <span class="nav-text">折纸起飞</span>
               </button>
               <button id="nav-tab-catch" class="nav-item" type="button" data-tab="catch">
@@ -369,7 +369,7 @@
       </div>
       <h2 id="plane-detail-title" class="sr-only">飞机详情</h2>
       <div class="detail-plane-showcase">
-        <img id="detail-plane-img" class="detail-plane-img" src="./assets/plane-blue-jet.png" alt="卡通飞机" />
+        <img id="detail-plane-img" class="detail-plane-img" src="./assets/paper-planes/pp-blue-level.png" alt="立体纸飞机" />
       </div>
       <p id="detail-message" class="detail-message"></p>
       <div class="detail-meta">

@@ -111,8 +111,9 @@
     ctx.font = '800 44px -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif';
     ctx.fillText('纸飞机隔空干杯', brandImg ? 164 : 60, 142);
 
-    // 中央定制卡通飞机插画
-    var planeImg = WPSPlane.Assets.getLoadedImage(aircraft.src);
+    // 中央立体 3D 纸飞机插画（采用 bankTop 宽翼俯角帧呈现强烈立体感）
+    var heroSrc = (aircraft.frames && aircraft.frames.bankTop) ? aircraft.frames.bankTop : aircraft.src;
+    var planeImg = WPSPlane.Assets.getLoadedImage(heroSrc) || WPSPlane.Assets.getLoadedImage(aircraft.src);
     ctx.save();
     ctx.translate(width / 2, 286);
     ctx.rotate(-0.1);

@@ -66,63 +66,82 @@
     }
   ];
 
-  // 7 种风格统一的不同种类卡通飞机素材（均已去底透明、朝向正右）
+  // 5 种不同折法与配色的立体纸飞机设计图，每种配备 5 个 3D 飞行视角帧（飞行中按曲线俯仰/压坡自动平滑切换）
   var AIRCRAFT_TYPES = [
     {
-      id: 'blue-jet',
-      name: '蓝翼星光客机',
-      src: './assets/plane-blue-jet.png',
+      id: 'blue',
+      name: '蓝翼星光纸飞机',
+      src: './assets/paper-planes/pp-blue-level.png',
       category: 'wish',
       color: '#2D7FF9',
-      baseWidth: 78
+      baseWidth: 74,
+      frames: {
+        level: './assets/paper-planes/pp-blue-level.png',
+        climb: './assets/paper-planes/pp-blue-climb.png',
+        dive: './assets/paper-planes/pp-blue-dive.png',
+        bankTop: './assets/paper-planes/pp-blue-bank-top.png',
+        bankBottom: './assets/paper-planes/pp-blue-bank-bottom.png'
+      }
     },
     {
-      id: 'green-biplane',
-      name: '翠绿复古双翼机',
-      src: './assets/plane-green-biplane.png',
+      id: 'green',
+      name: '翠绿清风纸飞机',
+      src: './assets/paper-planes/pp-green-level.png',
       category: 'meme',
       color: '#10B981',
-      baseWidth: 74
+      baseWidth: 76,
+      frames: {
+        level: './assets/paper-planes/pp-green-level.png',
+        climb: './assets/paper-planes/pp-green-climb.png',
+        dive: './assets/paper-planes/pp-green-dive.png',
+        bankTop: './assets/paper-planes/pp-green-bank-top.png',
+        bankBottom: './assets/paper-planes/pp-green-bank-bottom.png'
+      }
     },
     {
-      id: 'orange-rocket',
-      name: '暖橙喷气小火箭',
-      src: './assets/plane-orange-rocket.png',
+      id: 'orange',
+      name: '暖橙冲浪纸飞机',
+      src: './assets/paper-planes/pp-orange-level.png',
       category: 'buddy',
       color: '#FF5A36',
-      baseWidth: 74
+      baseWidth: 74,
+      frames: {
+        level: './assets/paper-planes/pp-orange-level.png',
+        climb: './assets/paper-planes/pp-orange-climb.png',
+        dive: './assets/paper-planes/pp-orange-dive.png',
+        bankTop: './assets/paper-planes/pp-orange-bank-top.png',
+        bankBottom: './assets/paper-planes/pp-orange-bank-bottom.png'
+      }
     },
     {
-      id: 'purple-starship',
-      name: '灵犀星际小飞船',
-      src: './assets/plane-purple-starship.png',
+      id: 'purple',
+      name: '灵犀星际纸飞机',
+      src: './assets/paper-planes/pp-purple-level.png',
       category: 'lucky',
       color: '#8B5CF6',
-      baseWidth: 78
+      baseWidth: 76,
+      frames: {
+        level: './assets/paper-planes/pp-purple-level.png',
+        climb: './assets/paper-planes/pp-purple-climb.png',
+        dive: './assets/paper-planes/pp-purple-dive.png',
+        bankTop: './assets/paper-planes/pp-purple-bank-top.png',
+        bankBottom: './assets/paper-planes/pp-purple-bank-bottom.png'
+      }
     },
     {
-      id: 'gold-glider',
-      name: '香槟金庆典水上机',
-      src: './assets/plane-gold-glider.png',
+      id: 'gold',
+      name: '香槟庆典纸飞机',
+      src: './assets/paper-planes/pp-gold-level.png',
       category: 'wish',
       color: '#F59E0B',
-      baseWidth: 76
-    },
-    {
-      id: 'cyan-airship',
-      name: '晴空彩旗小飞艇',
-      src: './assets/plane-cyan-airship.png',
-      category: 'buddy',
-      color: '#38BDF8',
-      baseWidth: 80
-    },
-    {
-      id: 'pink-heli',
-      name: '樱花粉萌趣直升机',
-      src: './assets/plane-pink-heli.png',
-      category: 'meme',
-      color: '#EC4899',
-      baseWidth: 72
+      baseWidth: 76,
+      frames: {
+        level: './assets/paper-planes/pp-gold-level.png',
+        climb: './assets/paper-planes/pp-gold-climb.png',
+        dive: './assets/paper-planes/pp-gold-dive.png',
+        bankTop: './assets/paper-planes/pp-gold-bank-top.png',
+        bankBottom: './assets/paper-planes/pp-gold-bank-bottom.png'
+      }
     }
   ];
 
@@ -150,9 +169,9 @@
       id: 'wish',
       label: '祝福签',
       subLabel: 'WPS 文字 · 跨会场祝愿',
-      aircraftId: 'blue-jet',
-      aircraftVariants: ['blue-jet', 'gold-glider'],
-      img: './assets/plane-blue-jet.png',
+      aircraftId: 'blue',
+      aircraftVariants: ['blue', 'gold'],
+      img: './assets/paper-planes/pp-blue-level.png',
       color: '#2D7FF9',
       glow: 'rgba(45, 127, 249, 0.55)'
     },
@@ -160,9 +179,9 @@
       id: 'meme',
       label: '职场梗',
       subLabel: 'WPS 表格 · 办公人懂的',
-      aircraftId: 'green-biplane',
-      aircraftVariants: ['green-biplane', 'pink-heli'],
-      img: './assets/plane-green-biplane.png',
+      aircraftId: 'green',
+      aircraftVariants: ['green'],
+      img: './assets/paper-planes/pp-green-level.png',
       color: '#10B981',
       glow: 'rgba(16, 185, 129, 0.55)'
     },
@@ -170,9 +189,9 @@
       id: 'buddy',
       label: '寻搭子',
       subLabel: 'WPS 演示 · 跨部门扩列',
-      aircraftId: 'orange-rocket',
-      aircraftVariants: ['orange-rocket', 'cyan-airship'],
-      img: './assets/plane-orange-rocket.png',
+      aircraftId: 'orange',
+      aircraftVariants: ['orange'],
+      img: './assets/paper-planes/pp-orange-level.png',
       color: '#FF5A36',
       glow: 'rgba(255, 90, 54, 0.55)'
     },
@@ -180,9 +199,9 @@
       id: 'lucky',
       label: '锦鲤签',
       subLabel: '灵犀 AI · 2026 许愿',
-      aircraftId: 'purple-starship',
-      aircraftVariants: ['purple-starship', 'gold-glider'],
-      img: './assets/plane-purple-starship.png',
+      aircraftId: 'purple',
+      aircraftVariants: ['purple', 'gold'],
+      img: './assets/paper-planes/pp-purple-level.png',
       color: '#8B5CF6',
       glow: 'rgba(139, 92, 246, 0.55)'
     }
@@ -241,8 +260,8 @@
       venueId: 'zhuhai',
       targetVenueId: 'beijing',
       category: 'wish',
-      aircraftId: 'blue-jet',
-      message: '珠海今天阳光正好！先替大伙把海风装进小飞机，飞去北京会场给政企的同学们暖暖场～',
+      aircraftId: 'blue',
+      message: '珠海今天阳光正好！先替大伙把海风折进纸飞机，飞去北京会场给政企的同学们暖暖场～',
       cheers: 18,
       createdAt: Date.now() - 1000 * 60 * 180
     },
@@ -252,7 +271,7 @@
       venueId: 'zhuhai',
       targetVenueId: 'all',
       category: 'meme',
-      aircraftId: 'green-biplane',
+      aircraftId: 'green',
       message: '2026 年最大心愿：世界上不再出现《最终版_确认版_真的最后一版.docx》！',
       cheers: 32,
       createdAt: Date.now() - 1000 * 60 * 165
@@ -263,7 +282,7 @@
       venueId: 'beijing',
       targetVenueId: 'wuhan',
       category: 'wish',
-      aircraftId: 'gold-glider',
+      aircraftId: 'gold',
       message: '北京刚飘过小雪，收到珠海的太阳啦！隔空给武汉研发的同学们满上，今晚别加班只干杯！',
       cheers: 24,
       createdAt: Date.now() - 1000 * 60 * 140
@@ -274,7 +293,7 @@
       venueId: 'beijing',
       targetVenueId: 'all',
       category: 'meme',
-      aircraftId: 'pink-heli',
+      aircraftId: 'green',
       message: '以前改十遍目录要掉半把头发，现在交给 WPS AI 一键生成大纲，发际线终于守住了！',
       cheers: 27,
       createdAt: Date.now() - 1000 * 60 * 125
@@ -285,8 +304,8 @@
       venueId: 'wuhan',
       targetVenueId: 'guangzhou',
       category: 'lucky',
-      aircraftId: 'purple-starship',
-      message: '武汉会场正在热火朝天！投喂一架紫色灵犀星际机，愿广州场的伙伴 2026 灵感大爆发！',
+      aircraftId: 'purple',
+      message: '武汉会场正在热火朝天！折一只紫色灵犀星际纸飞机，愿广州场的伙伴 2026 灵感大爆发！',
       cheers: 19,
       createdAt: Date.now() - 1000 * 60 * 110
     },
@@ -296,7 +315,7 @@
       venueId: 'wuhan',
       targetVenueId: 'all',
       category: 'meme',
-      aircraftId: 'green-biplane',
+      aircraftId: 'green',
       message: '今天小年会立个 Flag：线上零 P0，周报让 AI 写，剩下的时间全部用来认真生活！',
       cheers: 35,
       createdAt: Date.now() - 1000 * 60 * 95
@@ -307,8 +326,8 @@
       venueId: 'guangzhou',
       targetVenueId: 'zhuhai',
       category: 'buddy',
-      aircraftId: 'orange-rocket',
-      message: '广州协作团队提前探头！谁周末去珠海情侣路骑车？截获这架火箭机咱组个跨城车队！',
+      aircraftId: 'orange',
+      message: '广州协作团队提前探头！谁周末去珠海情侣路骑车？截获这架纸飞机咱组个跨城车队！',
       cheers: 15,
       createdAt: Date.now() - 1000 * 60 * 80
     },
@@ -318,8 +337,8 @@
       venueId: 'overseas',
       targetVenueId: 'all',
       category: 'wish',
-      aircraftId: 'cyan-airship',
-      message: '虽然存在时差，但飞机的航线没有边界！海外业务的小伙伴提前祝大家 2026 大展宏图！',
+      aircraftId: 'blue',
+      message: '虽然存在时差，但纸飞机的航线没有边界！海外业务的小伙伴提前祝大家 2026 大展宏图！',
       cheers: 29,
       createdAt: Date.now() - 1000 * 60 * 68
     },
@@ -329,7 +348,7 @@
       venueId: 'platform',
       targetVenueId: 'wuhan',
       category: 'wish',
-      aircraftId: 'blue-jet',
+      aircraftId: 'gold',
       message: '大中台发来跨时空贺电：不管哪个事业部先吃席，记得拍美食馋馋还没开年会的我们！',
       cheers: 21,
       createdAt: Date.now() - 1000 * 60 * 54
@@ -340,7 +359,7 @@
       venueId: 'zhuhai',
       targetVenueId: 'platform',
       category: 'meme',
-      aircraftId: 'pink-heli',
+      aircraftId: 'green',
       message: '如果有人问我年终总结写了啥，我会说：都在数据透视表里，请自行切片筛选！',
       cheers: 22,
       createdAt: Date.now() - 1000 * 60 * 44
@@ -351,7 +370,7 @@
       venueId: 'beijing',
       targetVenueId: 'overseas',
       category: 'buddy',
-      aircraftId: 'cyan-airship',
+      aircraftId: 'orange',
       message: '想认识海外业务做设计的小伙伴！一起聊聊多语言排版和跨文化产品创意～',
       cheers: 13,
       createdAt: Date.now() - 1000 * 60 * 35
@@ -362,8 +381,8 @@
       venueId: 'wuhan',
       targetVenueId: 'all',
       category: 'lucky',
-      aircraftId: 'purple-starship',
-      message: '接住这架飞机的人：2026 年会抽中大礼、体检全绿灯、奶茶永远第二杯半价！',
+      aircraftId: 'purple',
+      message: '接住这架纸飞机的人：2026 年会抽中大礼、体检全绿灯、奶茶永远第二杯半价！',
       cheers: 41,
       createdAt: Date.now() - 1000 * 60 * 24
     },
@@ -373,7 +392,7 @@
       venueId: 'guangzhou',
       targetVenueId: 'beijing',
       category: 'wish',
-      aircraftId: 'gold-glider',
+      aircraftId: 'gold',
       message: '向北京的战友隔空敬一杯热茶，过去一年跨部门联调辛苦了，新的一年继续并肩冲！',
       cheers: 17,
       createdAt: Date.now() - 1000 * 60 * 16
@@ -384,7 +403,7 @@
       venueId: 'platform',
       targetVenueId: 'zhuhai',
       category: 'buddy',
-      aircraftId: 'orange-rocket',
+      aircraftId: 'orange',
       message: '刚入职三个月的新人报道！好想看看传说中珠海海景工位长什么样，求带逛园区～',
       cheers: 14,
       createdAt: Date.now() - 1000 * 60 * 10
@@ -395,8 +414,8 @@
       venueId: 'overseas',
       targetVenueId: 'wuhan',
       category: 'lucky',
-      aircraftId: 'gold-glider',
-      message: '从另一片星空飞回来的庆典机！祝武汉现场的大家今晚欧气爆棚，大奖拿到手软！',
+      aircraftId: 'gold',
+      message: '从另一片星空飞回来的庆典纸飞机！祝武汉现场的大家今晚欧气爆棚，大奖拿到手软！',
       cheers: 20,
       createdAt: Date.now() - 1000 * 60 * 5
     },
@@ -406,7 +425,7 @@
       venueId: 'zhuhai',
       targetVenueId: 'all',
       category: 'wish',
-      aircraftId: 'blue-jet',
+      aircraftId: 'blue',
       message: '愿所有金山办公人：无论身处哪座城市、哪场小年会，此刻抬头都有同一片星光！',
       cheers: 38,
       createdAt: Date.now() - 1000 * 60 * 2
@@ -434,8 +453,12 @@
   }
 
   function getAircraftById(id) {
+    // 兼容旧版缓存的 cartoon aircraft id（如 blue-jet -> blue）
+    var mappedId = String(id || '').split('-')[0];
     for (var i = 0; i < AIRCRAFT_TYPES.length; i++) {
-      if (AIRCRAFT_TYPES[i].id === id) return AIRCRAFT_TYPES[i];
+      if (AIRCRAFT_TYPES[i].id === id || AIRCRAFT_TYPES[i].id === mappedId) {
+        return AIRCRAFT_TYPES[i];
+      }
     }
     return AIRCRAFT_TYPES[0];
   }
@@ -445,7 +468,7 @@
       return getAircraftById(plane.aircraftId);
     }
     var cat = getCategoryById(plane ? plane.category : 'wish');
-    var variants = cat.aircraftVariants || [cat.aircraftId || 'blue-jet'];
+    var variants = cat.aircraftVariants || [cat.aircraftId || 'blue'];
     var idx = hashString(plane ? plane.id : '') % variants.length;
     return getAircraftById(variants[idx]);
   }
@@ -465,7 +488,15 @@
   function preloadAllAssets() {
     preloadImage(SKY_BG);
     for (var i = 0; i < AIRCRAFT_TYPES.length; i++) {
-      preloadImage(AIRCRAFT_TYPES[i].src);
+      var ac = AIRCRAFT_TYPES[i];
+      preloadImage(ac.src);
+      if (ac.frames) {
+        for (var fk in ac.frames) {
+          if (Object.prototype.hasOwnProperty.call(ac.frames, fk)) {
+            preloadImage(ac.frames[fk]);
+          }
+        }
+      }
     }
     for (var k in UI_ICONS) {
       if (Object.prototype.hasOwnProperty.call(UI_ICONS, k)) {

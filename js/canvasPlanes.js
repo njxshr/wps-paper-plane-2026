@@ -196,8 +196,15 @@
         baseSpeed: isBurst ? rand(175, 220) : rand(62, 108),
         cruiseSpeed: rand(64, 108),
         flutterPhase: Math.random() * Math.PI * 2,
-        flutterFreq: rand(1.8, 3.0),
-        scale: isBurst ? 1.18 : rand(0.76, 1.06),
+        flutterFreq: rand(1.6, 2.7),
+        bankPhase: Math.random() * Math.PI * 2,
+        bankFreq: rand(0.55, 1.05),
+        prevPitch: 0,
+        angleKey: 'level',
+        prevAngleKey: 'level',
+        angleBlend: 1,
+        angleLockUntil: 0,
+        scale: isBurst ? 1.24 : rand(0.84, 1.12),
         trail: [],
         spotlightUntil: isBurst ? performance.now() + 6500 : 0,
         vortexAngle: Math.random() * Math.PI * 2,
@@ -434,7 +441,37 @@
       ctx.restore();
     }
 
-    function drawCartoonPlane(ent, nowMs, nowSec) {
+    /**
+     * 根据飞行曲线的实时俯仰角 (pitch) 与拐弯角速度 (turnRate)，
+     * 动态选择最贴合立体姿态的 3D 纸飞机角度帧：
+     *   climb / dive / bankTop / bankBottom / level
+     */
+    function pickTargetAngleKey(ent, pitch, turnRate, nowMs, nowSec) {
+      if (vortexMode) {
+        return Math.sin(nowSec * 3.0 + ent.bankPhase) >= 0 ? 'bankTop' : 'bankBottom';
+      }
+      // 刚起飞冲刺阶段优先展示立体爬升角
+      if (ent.spotlightUntil > nowMs && ent.curve && ent.curve.t < 0.28) {
+        return 'climb';
+      }
+      var absTurn = Math.abs(turnRate);
+      if (absTurn > 0.34) {
+        return turnRate > 0 ? 'bankBottom' : 'bankTop';
+      }
+      if (pitch < -0.20) {
+        return 'climb';
+      }
+      if (pitch > 0.20) {
+        return 'dive';
+      }
+      // 平飞巡航时根据柔和相位周期微翻机翼，让立体纸飞机在空中更生动
+      var wave = Math.sin(nowSec * ent.bankFreq + ent.bankPhase);
+      if (wave > 0.62) return 'bankTop';
+      if (wave < -0.68) return 'bankBottom';
+      return 'level';
+    }
+
+    function drawCartoonPlane(ent, nowMs, nowSec, dt) {
       var dim = activeVenueFilter && ent.plane.venueId !== activeVenueFilter;
       var alpha = dim ? 0.2 : 0.98;
 
@@ -459,32 +496,63 @@
       var dx = ent.vx;
       var dy = ent.vy;
       var flyingLeft = dx < 0;
-      // 计算俯仰角并限制在合理卡通飞行仰角内，保持机身永远正向朝上不倒飞
       var pitch = Math.atan2(dy, Math.abs(dx) || 0.001);
-      var clampedPitch = Math.max(-0.52, Math.min(0.52, pitch));
-      var bob = Math.sin(nowSec * ent.flutterFreq + ent.flutterPhase) * 2.5;
+      var clampedPitch = Math.max(-0.56, Math.min(0.56, pitch));
+      var turnRate = (pitch - ent.prevPitch) / Math.max(0.016, dt || 0.016);
+      ent.prevPitch = pitch;
 
-      var sprite = WPSPlane.Assets.getLoadedImage(ent.aircraft.src);
+      // 视角切换带轻度防抖锁定（0.45s），避免临界角闪烁；切换时做 0.22s 交叉淡入淡出
+      if (nowMs >= ent.angleLockUntil) {
+        var desiredKey = pickTargetAngleKey(ent, clampedPitch, turnRate, nowMs, nowSec);
+        if (desiredKey !== ent.angleKey) {
+          ent.prevAngleKey = ent.angleKey;
+          ent.angleKey = desiredKey;
+          ent.angleBlend = 0;
+          ent.angleLockUntil = nowMs + 480;
+        }
+      }
+      if (ent.angleBlend < 1) {
+        ent.angleBlend = Math.min(1, ent.angleBlend + (dt || 0.016) * 4.5);
+      }
+
+      // 3D 多角度帧本身已经自带真实俯仰透视，只叠加轻微残差旋转让动作丝滑自然
+      var residualRot = clampedPitch * (ent.angleKey === 'climb' || ent.angleKey === 'dive' ? 0.34 : 0.62);
+      var bob = Math.sin(nowSec * ent.flutterFreq + ent.flutterPhase) * 2.6;
+
+      var frames = ent.aircraft.frames || {};
+      var curSrc = frames[ent.angleKey] || ent.aircraft.src;
+      var prevSrc = frames[ent.prevAngleKey] || curSrc;
+      var curSprite = WPSPlane.Assets.getLoadedImage(curSrc) || WPSPlane.Assets.getLoadedImage(ent.aircraft.src);
+      var prevSprite = WPSPlane.Assets.getLoadedImage(prevSrc);
+
       var drawW = (ent.aircraft.baseWidth || 74) * ent.scale;
-      var drawH = sprite ? drawW * (sprite.naturalHeight / sprite.naturalWidth) : drawW * 0.65;
 
       ctx.save();
       ctx.translate(ent.x, ent.y + bob);
       if (flyingLeft) {
         ctx.scale(-1, 1);
       }
-      ctx.rotate(clampedPitch);
-      ctx.globalAlpha = alpha;
+      ctx.rotate(residualRot);
       ctx.shadowColor = ent.color;
-      ctx.shadowBlur = ent.spotlightUntil > nowMs ? 22 : 10;
+      ctx.shadowBlur = ent.spotlightUntil > nowMs ? 22 : 11;
 
-      if (sprite) {
-        ctx.drawImage(sprite, -drawW / 2, -drawH / 2, drawW, drawH);
+      if (curSprite) {
+        var curH = drawW * (curSprite.naturalHeight / curSprite.naturalWidth);
+        if (ent.angleBlend < 1 && prevSprite && prevSprite !== curSprite) {
+          var prevH = drawW * (prevSprite.naturalHeight / prevSprite.naturalWidth);
+          ctx.globalAlpha = alpha * (1 - ent.angleBlend);
+          ctx.drawImage(prevSprite, -drawW / 2, -prevH / 2, drawW, prevH);
+          ctx.globalAlpha = alpha * ent.angleBlend;
+          ctx.drawImage(curSprite, -drawW / 2, -curH / 2, drawW, curH);
+        } else {
+          ctx.globalAlpha = alpha;
+          ctx.drawImage(curSprite, -drawW / 2, -curH / 2, drawW, curH);
+        }
       } else {
-        // 极短加载间隙的柔和胶囊占位
+        ctx.globalAlpha = alpha;
         ctx.fillStyle = ent.color;
         ctx.beginPath();
-        ctx.ellipse(0, 0, drawW * 0.36, drawH * 0.25, 0, 0, Math.PI * 2);
+        ctx.ellipse(0, 0, drawW * 0.32, drawW * 0.16, 0, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.restore();
@@ -586,7 +654,7 @@
         ent.trail.push({ x: ent.x, y: ent.y });
         if (ent.trail.length > 18) ent.trail.shift();
 
-        drawCartoonPlane(ent, nowMs, nowSec);
+        drawCartoonPlane(ent, nowMs, nowSec, dt);
       }
 
       // 第二遍统一绘制聚光气泡，确保气泡始终浮在所有卡通飞机之上不被遮挡
