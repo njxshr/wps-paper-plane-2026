@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>纸飞机隔空干杯 · 金山办公 2026 跨会场年会互动</title>
   <link rel="icon" type="image/png" href="./assets/brand-logo.png" />
-  <link rel="stylesheet" href="./styles.css?v=20261228d" />
+  <link rel="stylesheet" href="./styles.css?v=20261228f" />
 </head>
 <body>
   <div id="app-root" data-mode="split">
@@ -32,9 +32,9 @@
           <img class="ui-icon sm" src="./assets/ui-sound.png" alt="" />
           <span id="top-sound-label">音效开</span>
         </button>
-        <button id="top-tutorial-btn" class="icon-chip" type="button" title="查看使用教程">
+        <button id="top-tutorial-btn" class="icon-chip" type="button" title="查看详实图文操作手册">
           <img class="ui-icon sm" src="./assets/ui-routes.png" alt="" />
-          <span>使用教程</span>
+          <span>操作手册</span>
         </button>
         <button id="top-highlights-btn" class="icon-chip accent" type="button" title="查看玩法亮点">
           <img class="ui-icon sm" src="./assets/ui-idea.png" alt="" />
@@ -478,48 +478,44 @@
     </div>
   </div>
 
-  <!-- 弹窗 6：使用教程 -->
+  <!-- 弹窗 6：详实图文操作手册 -->
   <div id="tutorial-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="tutorial-modal-title">
-    <div class="modal-card highlights-card glass-panel">
-      <div class="modal-header">
-        <h2 id="tutorial-modal-title" class="modal-title with-icon">
-          <img class="ui-icon md" src="./assets/ui-routes.png" alt="" />
-          <span>使用教程</span>
-        </h2>
-        <button id="close-tutorial-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
-      </div>
-      <div class="highlights-body">
-        <div class="highlight-item">
-          <strong>第一步：选择视图模式（顶部居中切换）</strong>
-          <p>桌面端默认为「双屏演示」（左大屏 + 右手机端同步体验）；现场 LED 投屏请切换「大屏投屏」（或访问 <code>?mode=screen</code>）；员工扫码自动进入「手机互动」（<code>?mode=mobile</code>）。</p>
+    <div class="modal-card manual-modal-card glass-panel">
+      <div class="modal-header manual-modal-header">
+        <div class="manual-modal-title-group">
+          <h2 id="tutorial-modal-title" class="modal-title with-icon">
+            <img class="ui-icon md" src="./assets/ui-routes.png" alt="" />
+            <span>详实图文操作手册</span>
+          </h2>
+          <span class="manual-modal-subtitle">先普通用户（员工手机端）· 后管理员（大屏主持人）</span>
         </div>
-        <div class="highlight-item">
-          <strong>第二步：手机端三大核心玩法</strong>
-          <p>① <b>折纸起飞</b>：顶部实时滚动全会场干杯动态；选会场与花名，挑 10 款圆角纸飞机（含酷炫黑等配色），写祝福或点「灵感盲盒」，上滑或点按钮放飞；<br />② <b>截取飞机</b>：随机截取其他会场的纸飞机，可隔空干杯、回句弹幕直达大屏、生成高清纪念海报；<br />③ <b>航线图鉴</b>：查看 6 大分会场接力时间轴及我放飞/截取的纸飞机记录，支持复制单架分享链接。</p>
-        </div>
-        <div class="highlight-item">
-          <strong>第三步：大屏主持人控台与快捷键</strong>
-          <p>点击大屏任意纸飞机可查看详情并干杯；底部控台支持「天降神签抽奖」「全员隔空干杯」「仿真热场开关」「扫码大窗」「全屏」「静音」「重置数据」。快捷键：<code>F</code> 全屏、<code>C</code> 全员干杯、<code>L</code> 抽奖、<code>Esc</code> 关闭弹窗。</p>
-        </div>
-        <div class="highlight-item">
-          <strong>第四步：高可用限频与数据说明</strong>
-          <p>为保障活动高并发稳定运行，折纸放飞、全员隔空干杯、截取飞机、单架干杯与弹幕回应均内置 <b>5 秒冷却限频</b>。当前体验版默认使用浏览器本地同步，正式上线接入多维表格并部署到 Comate 轻应用即可支持跨设备千人同屏。</p>
+        <div class="manual-header-actions">
+          <a class="manual-external-btn" href="./manual.html" target="_blank" rel="noopener">新窗口阅读 ↗</a>
+          <button id="close-tutorial-btn" class="modal-close-btn" type="button" aria-label="关闭弹窗">✕</button>
         </div>
       </div>
+      <nav id="tutorial-manual-tabs" class="manual-tabs" aria-label="手册角色切换">
+        <button type="button" class="manual-tab-btn active" data-manual-filter="all">全部手册</button>
+        <button type="button" class="manual-tab-btn" data-manual-filter="overview">总览与入口</button>
+        <button type="button" class="manual-tab-btn" data-manual-filter="user">普通用户（员工手机端）</button>
+        <button type="button" class="manual-tab-btn" data-manual-filter="admin">管理员（大屏主持人）</button>
+      </nav>
+      <div id="tutorial-manual-body" class="manual-body"></div>
     </div>
   </div>
 
   <!-- 全局轻提示 -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
 
-  <script defer src="./js/data.js?v=20261228d"></script>
-  <script defer src="./js/sound.js?v=20261228d"></script>
-  <script defer src="./js/qrcode.js?v=20261228d"></script>
-  <script defer src="./js/store.js?v=20261228d"></script>
-  <script defer src="./js/canvasPlanes.js?v=20261228d"></script>
-  <script defer src="./js/poster.js?v=20261228d"></script>
-  <script defer src="./js/screenView.js?v=20261228d"></script>
-  <script defer src="./js/mobileView.js?v=20261228d"></script>
-  <script defer src="./js/app.js?v=20261228d"></script>
+  <script defer src="./js/data.js?v=20261228f"></script>
+  <script defer src="./js/sound.js?v=20261228f"></script>
+  <script defer src="./js/qrcode.js?v=20261228f"></script>
+  <script defer src="./js/store.js?v=20261228f"></script>
+  <script defer src="./js/canvasPlanes.js?v=20261228f"></script>
+  <script defer src="./js/poster.js?v=20261228f"></script>
+  <script defer src="./js/screenView.js?v=20261228f"></script>
+  <script defer src="./js/mobileView.js?v=20261228f"></script>
+  <script defer src="./js/manualContent.js?v=20261228f"></script>
+  <script defer src="./js/app.js?v=20261228f"></script>
 </body>
 </html>

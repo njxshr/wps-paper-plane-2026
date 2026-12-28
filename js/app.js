@@ -18,6 +18,8 @@
     var topTutorialBtn = document.getElementById('top-tutorial-btn');
     var tutorialModal = document.getElementById('tutorial-modal');
     var closeTutorialBtn = document.getElementById('close-tutorial-btn');
+    var tutorialManualBody = document.getElementById('tutorial-manual-body');
+    var tutorialManualTabs = document.getElementById('tutorial-manual-tabs');
     var topHighlightsBtn = document.getElementById('top-highlights-btn');
     var highlightsModal = document.getElementById('highlights-modal');
     var closeHighlightsBtn = document.getElementById('close-highlights-btn');
@@ -116,10 +118,23 @@
     updateSoundButtons();
 
     topTutorialBtn.addEventListener('click', function () {
+      if (WPSPlane.Manual && tutorialManualBody) {
+        WPSPlane.Manual.mount({
+          bodyEl: tutorialManualBody,
+          tabsEl: tutorialManualTabs,
+          onToast: showToast
+        });
+      }
       tutorialModal.classList.remove('hidden');
+      if (tutorialManualBody) tutorialManualBody.scrollTop = 0;
     });
     closeTutorialBtn.addEventListener('click', function () {
       tutorialModal.classList.add('hidden');
+    });
+    tutorialModal.addEventListener('click', function (e) {
+      if (e.target === tutorialModal) {
+        tutorialModal.classList.add('hidden');
+      }
     });
 
     topHighlightsBtn.addEventListener('click', function () {
@@ -152,6 +167,9 @@
       if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
 
       if (e.key === 'Escape') {
+        if (WPSPlane.Manual && WPSPlane.Manual.closeLightbox()) {
+          return;
+        }
         document.getElementById('lottery-modal').classList.add('hidden');
         document.getElementById('plane-detail-modal').classList.add('hidden');
         document.getElementById('qr-modal').classList.add('hidden');

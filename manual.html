@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>详实图文操作手册 · 纸飞机隔空干杯（金山办公 2026 跨会场互动）</title>
+  <link rel="icon" type="image/png" href="./assets/brand-logo.png" />
+  <link rel="stylesheet" href="./styles.css?v=20261228f" />
+</head>
+<body class="manual-standalone-body">
+  <div class="manual-page-shell">
+    <header class="manual-page-topbar glass-panel">
+      <div class="manual-page-brand">
+        <span class="brand-logo" aria-hidden="true">
+          <img class="brand-logo-img" src="./assets/brand-logo.png" alt="纸飞机隔空干杯" />
+        </span>
+        <div>
+          <h1 class="manual-page-title">纸飞机隔空干杯 · 详实图文操作手册</h1>
+          <p class="manual-page-sub">金山办公 2026 跨会场互动 · 先普通用户（员工手机端），后管理员（大屏主持人）</p>
+        </div>
+      </div>
+      <div class="manual-page-actions">
+        <a class="manual-back-link" href="./index.html">← 返回互动应用</a>
+      </div>
+    </header>
+
+    <nav id="standalone-manual-tabs" class="manual-tabs standalone" aria-label="手册角色切换">
+      <button type="button" class="manual-tab-btn active" data-manual-filter="all">全部手册</button>
+      <button type="button" class="manual-tab-btn" data-manual-filter="overview">总览与入口</button>
+      <button type="button" class="manual-tab-btn" data-manual-filter="user">普通用户（员工手机端）</button>
+      <button type="button" class="manual-tab-btn" data-manual-filter="admin">管理员（大屏主持人）</button>
+    </nav>
+
+    <main id="standalone-manual-body" class="manual-body standalone-main"></main>
+  </div>
+
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script defer src="./js/manualContent.js?v=20261228f"></script>
+  <script>
+    window.addEventListener('DOMContentLoaded', function () {
+      var toastContainer = document.getElementById('toast-container');
+      function showToast(text) {
+        if (!toastContainer) return;
+        var el = document.createElement('div');
+        el.className = 'toast-msg';
+        el.textContent = text;
+        toastContainer.appendChild(el);
+        window.setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 2400);
+      }
+
+      if (window.WPSPlane && window.WPSPlane.Manual) {
+        window.WPSPlane.Manual.mount({
+          bodyEl: document.getElementById('standalone-manual-body'),
+          tabsEl: document.getElementById('standalone-manual-tabs'),
+          onToast: showToast
+        });
+      }
+
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape' && window.WPSPlane && window.WPSPlane.Manual) {
+          window.WPSPlane.Manual.closeLightbox();
+        }
+      });
+    });
+  </script>
+</body>
+</html>
