@@ -171,7 +171,7 @@
           return;
         }
         document.getElementById('lottery-modal').classList.add('hidden');
-        document.getElementById('plane-detail-modal').classList.add('hidden');
+        screenView.closeDetailModal();
         document.getElementById('qr-modal').classList.add('hidden');
         posterModal.classList.add('hidden');
         highlightsModal.classList.add('hidden');

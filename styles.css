@@ -677,6 +677,15 @@ button:disabled.cooldown {
   color: #6ee7b7;
 }
 
+.dock-btn.sim-off {
+  opacity: 0.72;
+  color: var(--text-muted);
+}
+
+.dock-btn.sim-off .ui-icon {
+  filter: grayscale(0.85);
+}
+
 .dock-btn.danger:hover {
   border-color: rgba(248, 113, 113, 0.5);
   color: #fca5a5;

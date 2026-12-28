@@ -70,9 +70,22 @@
     var selectedVenueFilter = null;
     var selectedLotteryCount = 1;
     var activeDetailPlaneId = null;
+    var detailAutoCloseTimer = null;
     var isRolling = false;
     var lastPlaneCount = 0;
     var lastCheersCount = 0;
+
+    function cancelDetailAutoClose() {
+      if (detailAutoCloseTimer) {
+        global.clearTimeout(detailAutoCloseTimer);
+        detailAutoCloseTimer = null;
+      }
+    }
+
+    function closeDetailModal() {
+      cancelDetailAutoClose();
+      detailModal.classList.add('hidden');
+    }
 
     function buildMobileURL() {
       var st = WPSPlane.Store.getState();
@@ -233,6 +246,7 @@
 
     function openDetailModal(plane) {
       if (!plane) return;
+      cancelDetailAutoClose();
       activeDetailPlaneId = plane.id;
       var cat = WPSPlane.DATA.getCategoryById(plane.category);
       var aircraft = WPSPlane.DATA.getAircraftForPlane(plane);
@@ -330,8 +344,11 @@
     }
 
     function updateDockLabels(state) {
-      btnToggleSimLabel.textContent = state.simulationEnabled ? '仿真热场: 开' : '仿真热场: 关';
-      btnToggleSim.classList.toggle('active', state.simulationEnabled);
+      var simOn = !!state.simulationEnabled;
+      btnToggleSimLabel.textContent = simOn ? '仿真热场: 开' : '仿真热场: 关';
+      btnToggleSim.classList.toggle('active', simOn);
+      btnToggleSim.classList.toggle('sim-off', !simOn);
+      btnToggleSim.setAttribute('aria-pressed', String(simOn));
       btnDockSoundLabel.textContent = WPSPlane.Sound.isMuted() ? '已静音' : '音效';
       btnDockSound.classList.toggle('muted', WPSPlane.Sound.isMuted());
     }
@@ -416,9 +433,9 @@
     btnGlobalCheers.addEventListener('click', triggerGlobalCheersGuarded);
 
     btnToggleSim.addEventListener('click', function () {
-      var st = WPSPlane.Store.getState();
-      WPSPlane.Store.setSimulationEnabled(!st.simulationEnabled);
-      onToast(!st.simulationEnabled ? '已开启跨会场仿真热场' : '已暂停仿真热场');
+      var nextEnabled = !WPSPlane.Store.getState().simulationEnabled;
+      WPSPlane.Store.setSimulationEnabled(nextEnabled);
+      onToast(nextEnabled ? '已开启跨会场仿真热场' : '已关闭跨会场仿真热场');
     });
 
     miniQrCard.addEventListener('click', function () {
@@ -460,8 +477,11 @@
       onToast('已恢复 2026 年会初始演示数据');
     });
 
-    closeDetailBtn.addEventListener('click', function () {
-      detailModal.classList.add('hidden');
+    closeDetailBtn.addEventListener('click', closeDetailModal);
+    detailModal.addEventListener('click', function (e) {
+      if (e.target === detailModal) {
+        closeDetailModal();
+      }
     });
     detailCheersBtn.addEventListener('click', function () {
       if (!activeDetailPlaneId) return;
@@ -471,17 +491,25 @@
         syncDetailCheersCooldown();
         return;
       }
-      var updated = WPSPlane.Store.cheersPlane(activeDetailPlaneId, WPSPlane.Store.getState().currentVenueId);
+      var planeIdAtClick = activeDetailPlaneId;
+      var updated = WPSPlane.Store.cheersPlane(planeIdAtClick, WPSPlane.Store.getState().currentVenueId);
       WPSPlane.Sound.playCheers();
       syncDetailCheersCooldown();
       if (updated) {
         detailCheersNum.textContent = String(updated.cheers);
       }
+      cancelDetailAutoClose();
+      detailAutoCloseTimer = global.setTimeout(function () {
+        detailAutoCloseTimer = null;
+        if (activeDetailPlaneId === planeIdAtClick) {
+          detailModal.classList.add('hidden');
+        }
+      }, 900);
     });
     detailPosterBtn.addEventListener('click', function () {
       var p = WPSPlane.Store.getPlaneById(activeDetailPlaneId);
       if (p) {
-        detailModal.classList.add('hidden');
+        closeDetailModal();
         onOpenPoster(p, '云端邂逅纪念');
       }
     });
@@ -531,6 +559,7 @@
     return {
       handleStoreEvent: handleStoreEvent,
       openDetailModal: openDetailModal,
+      closeDetailModal: closeDetailModal,
       openLotteryModal: openLotteryModal,
       triggerGlobalCheers: triggerGlobalCheersGuarded,
       updateSoundLabel: function () {
